@@ -18,8 +18,9 @@ export const MAX_DESCRIPTION = 1000;
 export const MAX_DAYS_AHEAD = 30;
 
 // Demo photos for now. Real photo upload needs a consent and storage flow first
-// (see "Data handling" in nemago/CLAUDE.md), so the mechanic picks a demo photo.
+// (see "Data handling" in nemago/CLAUDE.md), so the mechanic picks a demo photo (the sample under-hood photo is the quick test one).
 export const DEMO_PHOTOS = [
+  { id: "under_hood", label: "Under-hood view" },
   { id: "brake_pads", label: "Worn brake pads" },
   { id: "battery_terminal", label: "Corroded battery terminal" },
   { id: "coolant_leak", label: "Leaking coolant hose" },

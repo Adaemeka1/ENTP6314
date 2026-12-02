@@ -187,11 +187,13 @@ Money rules:
 - **Run `app/supabase/repair.sql` before deploying this.** If it hasn't been run, the quote form and
   the driver's approval card quietly hide (they read `repair_quotes` on their own, so nothing else breaks).
 - **Flow:** diagnosis job -> mechanic records the diagnosis (`diagnosed`) -> mechanic sends ONE
-  "Send Repair Quote" (issue summary, repair description, demo photo, parts total, labor total, repair
+  "Send Repair Quote" (issue summary, repair description, photo proof, parts total, labor total, repair
   date and a 2-hour time window) -> driver sees the "Secondary Approval Gate" card -> **Approve & Pay
-  Balance** (Stripe Checkout, test mode) schedules the repair, or **Decline Repair** closes the job
-  (`completed`; the mechanic keeps the 90% of the $80 paid on arrival; the $80 is not refunded) ->
-  after a paid quote the mechanic taps **Mark repair complete** and is paid.
+  Balance** (Stripe Checkout, test mode): once Stripe's webhook confirms, the quote is `paid` (repair
+  scheduled) and the job moves to **`completed`**, so the Rate & Tip card appears for the driver; or
+  **Decline Repair** closes the job (`completed`; the mechanic keeps the 90% of the $80 paid on arrival;
+  the $80 is not refunded). After a paid quote the mechanic taps **Mark repair complete** on the
+  completed job card and is paid then (payout is deferred until the mechanic confirms the work).
 - **Math** (`lib/repair.ts`, mirrored in `repair.sql`): net balance due = parts total + labor total -
   $80.00 diagnostic credit. Labor must be at least $80 and the balance due at least $1. The first $80
   of labor was already split 90/10 as the diagnosis fee, so only (labor - $80) is split now.
@@ -207,9 +209,8 @@ Money rules:
 - **Money safety:** the charge is read from the saved quote, never the browser. Only Stripe's signed
   webhook marks it paid; a payment for a withdrawn/declined quote, a duplicate, or a wrong amount is
   refunded. The repair transfer uses its own group `repair_<id>` and an idempotency key. A trigger on
-  `dispatch_requests` stops a paid repair from being cancelled or closed the old way, and withdraws an
-  unanswered quote if the job is closed another way.
-- **Photo proof is a DEMO picker** (5 labelled drawings): real photo upload needs a consent and storage
+  `dispatch_requests` withdraws an unanswered quote if the job is closed another way.
+- **Photo proof is a DEMO picker** (6 labelled drawings, including a "Use sample under-hood photo (for testing)" button): real photo upload needs a consent and storage
   flow first (see Data handling). A quote can't be edited after it's sent.
 - **Demo rating:** `demoSignals()` in `lib/match.ts` now shows every demo mechanic as 5.0 stars.
 

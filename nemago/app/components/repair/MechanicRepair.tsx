@@ -137,19 +137,21 @@ function QuoteSentSummary({ quote }: { quote: RepairQuote }) {
   );
 }
 
-// On a closed job: how the repair ended, and a retry if the repair payout failed.
+// On a closed job: the approved repair (with the button that pays the mechanic when the work
+// is done), how the repair ended, and a retry if the repair payout failed.
 export function RepairPayoutNote({
-  requestId,
+  request,
   onReload,
   onMessage,
 }: {
-  requestId: string;
+  request: DispatchRequest;
   onReload: () => Promise<void>;
   onMessage: (message: string) => void;
 }) {
+  const requestId = request.id;
   const { quote, reload } = useRepairQuote(requestId, false);
   const [busy, setBusy] = useState(false);
-  if (!quote || (quote.status !== "completed" && quote.status !== "declined")) return null;
+  if (!quote || (quote.status !== "paid" && quote.status !== "completed" && quote.status !== "declined")) return null;
 
   if (quote.status === "declined") {
     return (
@@ -159,13 +161,39 @@ export function RepairPayoutNote({
     );
   }
 
-  async function retry() {
+  async function finish() {
     setBusy(true);
     onMessage("");
     const { message } = await completeRepair(requestId);
     if (message) onMessage(message);
     await Promise.all([reload(), onReload()]);
     setBusy(false);
+  }
+
+  if (quote.status === "paid") {
+    return (
+      <>
+        <div className="gate-card gate-done">
+          <span className="badge badge-success">Repair approved and paid</span>
+          <h3 className="gate-title">Repair scheduled</h3>
+          <div className="gate-when">
+            <strong>{contactOf(request)?.driver_first_name ?? "The driver"} expects you</strong>
+            <span>{formatRepairWhen(quote.repair_date, quote.window_start)}</span>
+          </div>
+          <p className="small">
+            <strong>{quote.issue_summary}</strong>
+          </p>
+          <p className="small">
+            <strong>You receive {formatCents(quote.mechanic_payout_cents)}</strong> when you mark the repair complete (
+            {MECHANIC_PERCENT}% of labor beyond the diagnosis fee).
+          </p>
+        </div>
+        <PartsPickupCard request={request} />
+        <button type="button" className="btn btn-primary" onClick={finish} disabled={busy}>
+          {busy ? "Completing…" : "Mark repair complete"}
+        </button>
+      </>
+    );
   }
 
   return (
@@ -177,7 +205,7 @@ export function RepairPayoutNote({
         {quote.payout_status === "failed" && "Your repair payout hit a problem."}
       </p>
       {quote.payout_status === "failed" && (
-        <button type="button" className="btn btn-primary" onClick={retry} disabled={busy}>
+        <button type="button" className="btn btn-primary" onClick={finish} disabled={busy}>
           {busy ? "Trying…" : "Try payout again"}
         </button>
       )}

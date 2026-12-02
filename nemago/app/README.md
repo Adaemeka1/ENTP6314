@@ -86,6 +86,9 @@ the same thing one file at a time.
    `repair_payments` table, and the server-only functions that charge the balance and pay
    the mechanic. Run it after `reviews.sql`. It is safe to run again. If you skip it, the
    "Send Repair Quote" form and the driver's approval card simply don't show.
+   **If you ran an earlier version of `repair.sql`, run this one again:** it adds the
+   sample under-hood photo and makes a paid repair complete the job (so the review and tip
+   card appears).
 6. Open **Project Settings -> API** and copy the **Project URL** and the
    **anon public** key.
 7. In this folder, copy `.env.example` to `.env.local` and paste them in.

@@ -8,10 +8,13 @@
 --      parts total, labor total, and a proposed repair date and time window.
 --   2. The driver sees the quote. Net balance due =
 --          parts total + labor total - $80.00 diagnostic credit.
---      "Approve & Pay Balance" opens Stripe Checkout for that balance.
---      "Decline Repair" closes the job. The mechanic keeps the 90% of the $80
+--      "Approve & Pay Balance" opens Stripe Checkout for that balance. When Stripe
+--      confirms the payment the repair is scheduled and the job moves to 'completed'
+--      (so the driver's review and tip card appears).
+--      "Decline Repair" also closes the job. The mechanic keeps the 90% of the $80
 --      they were already paid when they arrived.
---   3. When the mechanic finishes the repair they mark it complete and are paid:
+--   3. When the mechanic has done the scheduled repair they tap "Mark repair complete"
+--      and are paid:
 --          parts total            100% NemaGo
 --          labor total - $80      90% mechanic / 10% NemaGo
 --      (The first $80 of labor was already split 90/10 as the diagnosis fee.)
@@ -37,7 +40,7 @@ create table if not exists public.repair_quotes (
   repair_description text not null check (char_length(repair_description) between 3 and 1000),
   -- A demo photo for now: real photo upload needs a consent and storage flow first.
   photo_id text not null
-    check (photo_id in ('brake_pads', 'battery_terminal', 'coolant_leak', 'worn_belt', 'tire_damage')),
+    check (photo_id in ('under_hood', 'brake_pads', 'battery_terminal', 'coolant_leak', 'worn_belt', 'tire_damage')),
   -- The money buckets, in cents.
   parts_cents integer not null check (parts_cents between 0 and 500000),
   labor_cents integer not null check (labor_cents between 8000 and 500000),
@@ -60,6 +63,11 @@ create table if not exists public.repair_quotes (
   check (net_due_cents = parts_cents + labor_cents - credit_cents),
   check (mechanic_payout_cents + nemago_labor_cut_cents = labor_cents - credit_cents)
 );
+
+-- If this file was run before, the photo list there is shorter: widen it (safe to repeat).
+alter table public.repair_quotes drop constraint if exists repair_quotes_photo_id_check;
+alter table public.repair_quotes add constraint repair_quotes_photo_id_check
+  check (photo_id in ('under_hood', 'brake_pads', 'battery_terminal', 'coolant_leak', 'worn_belt', 'tire_damage'));
 
 alter table public.repair_quotes enable row level security;
 revoke all on public.repair_quotes from anon, authenticated;
@@ -209,28 +217,18 @@ revoke all on function public.decline_repair_quote(uuid) from public, anon;
 grant execute on function public.decline_repair_quote(uuid) to authenticated;
 
 -- ---------------------------------------------------------------------
--- 6. Guard: a paid repair can't be cancelled or skipped; an open quote is withdrawn
---    when the job is closed another way.
+-- 6. Guard: an unanswered quote is withdrawn if the job is closed another way
+--    (the mechanic completes the job without a repair, or the driver cancels).
+--    A quote that was approved, paid or declined is left alone.
 -- ---------------------------------------------------------------------
 create or replace function public.repair_guard_status()
 returns trigger
 language plpgsql
 security definer set search_path = ''
 as $$
-declare
-  v_status text;
 begin
-  select status into v_status from public.repair_quotes where request_id = new.id;
-  if v_status = 'paid' then
-    -- The driver paid for a repair that has not happened yet. Only the repair
-    -- completion function (which first marks the quote 'completed') may close it.
-    if new.status = 'cancelled' then
-      raise exception 'cannot_cancel';
-    end if;
-    raise exception 'cannot_complete';
-  elsif v_status = 'sent' then
-    update public.repair_quotes set status = 'withdrawn', decided_at = now() where request_id = new.id;
-  end if;
+  update public.repair_quotes set status = 'withdrawn', decided_at = now()
+    where request_id = new.id and status = 'sent';
   return new;
 end;
 $$;
@@ -293,7 +291,7 @@ end;
 $$;
 
 -- Stripe says a repair checkout was paid. Returns:
---   scheduled         the quote is now paid and the repair is scheduled
+--   scheduled         the quote is now paid, the repair is scheduled and the job is completed
 --   already_processed this exact payment was already recorded (a retry)
 --   needs_refund      the money should go back (quote withdrawn or declined,
 --                     a second payment, or a wrong amount)
@@ -336,6 +334,12 @@ begin
   update public.repair_quotes set status = 'paid', decided_at = now(), paid_at = now()
     where request_id = v_pay.request_id;
 
+  -- Approved and paid: the repair is scheduled and the job is complete for the driver,
+  -- so their review and tip card appears. (The mechanic is paid for the repair when
+  -- they mark it done; see admin_begin_repair_completion.)
+  update public.dispatch_requests set status = 'completed', completed_at = now()
+    where id = v_pay.request_id;
+
   -- NemaGo buys the parts, so the mechanic's "Parts Ready for Pickup" card gets an order.
   if v_q.parts_cents > 0 then
     insert into public.parts_orders (request_id) values (v_pay.request_id)
@@ -353,7 +357,7 @@ as $$
   update public.repair_payments set refund_id = p_refund_id where checkout_session_id = p_session_id;
 $$;
 
--- The mechanic finished the repair. Closes the job and returns what to pay them:
+-- The mechanic did the scheduled repair. Returns what to pay them:
 -- 90% of (labor - $80). Parts are 100% NemaGo's. Safe to call again to retry a
 -- failed payout; it can never pay twice.
 create or replace function public.admin_begin_repair_completion(p_request_id uuid, p_mechanic_id uuid)
@@ -375,7 +379,7 @@ begin
   end if;
 
   if not (
-    (v_req.status = 'diagnosed' and v_q.status = 'paid')
+    v_q.status = 'paid'
     or (v_q.status = 'completed' and v_q.payout_status in ('pending', 'failed'))
   ) then
     raise exception 'cannot_complete';
@@ -391,8 +395,6 @@ begin
     -- Nothing to transfer (labor was exactly the $80 credit).
     update public.repair_quotes set status = 'completed', payout_status = 'paid_out',
       completed_at = coalesce(completed_at, now()) where request_id = p_request_id;
-    update public.dispatch_requests set status = 'completed', completed_at = coalesce(completed_at, now())
-      where id = p_request_id and status = 'diagnosed';
     return jsonb_build_object('payout', null);
   end if;
 
@@ -403,10 +405,8 @@ begin
   end if;
 
   if v_q.status = 'paid' then
-    -- Mark the quote first: the guard on dispatch_requests lets the job close once it is 'completed'.
     update public.repair_quotes set status = 'completed', payout_status = 'pending', completed_at = now()
       where request_id = p_request_id;
-    update public.dispatch_requests set status = 'completed', completed_at = now() where id = p_request_id;
   else
     update public.repair_quotes set payout_status = 'pending' where request_id = p_request_id;
   end if;

@@ -130,6 +130,14 @@ export function RepairScheduled({ quote, mechanicName }: { quote: RepairQuote; m
 
 // What happened to the quote, shown after the job is closed.
 export function RepairOutcomeNote({ quote }: { quote: RepairQuote }) {
+  if (quote.status === "paid") {
+    return (
+      <div className="notice notice-success">
+        Repair approved and paid ({formatCents(quote.net_due_cents)}). Your mechanic will arrive{" "}
+        {formatRepairWhen(quote.repair_date, quote.window_start)} to fix: {quote.issue_summary}.
+      </div>
+    );
+  }
   if (quote.status === "completed") {
     return (
       <div className="notice notice-success">

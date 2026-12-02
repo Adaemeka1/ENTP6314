@@ -118,6 +118,14 @@ export function RepairQuoteForm({
 
       <div>
         <p className="rate-label">Photo proof</p>
+        <button
+          type="button"
+          className="btn btn-google"
+          onClick={() => setPhotoId("under_hood")}
+          aria-pressed={photoId === "under_hood"}
+        >
+          {photoId === "under_hood" ? "Sample under-hood photo selected" : "Use sample under-hood photo (for testing)"}
+        </button>
         <div className="photo-picker" role="radiogroup" aria-label="Photo proof">
           {DEMO_PHOTOS.map((p) => (
             <button
@@ -133,13 +141,13 @@ export function RepairQuoteForm({
           ))}
         </div>
         <p className="muted small">
-          Demo photos for now: real photo upload isn&rsquo;t switched on yet. Pick the one that matches the repair.
+          Sample photos only for now: uploading your own photo isn&rsquo;t switched on yet (it needs a driver-consent and storage step first). Pick the one that matches the repair.
         </p>
       </div>
 
       <div className="pay-row">
         <label>
-          Parts total ($)
+          Parts total ($), NemaGo commercial parts
           <input
             type="text"
             inputMode="decimal"

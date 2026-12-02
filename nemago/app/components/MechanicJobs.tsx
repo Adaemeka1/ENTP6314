@@ -398,7 +398,7 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
                   </button>
                 </>
               )}
-              {!cancelled && <RepairPayoutNote requestId={r.id} onReload={reload} onMessage={setMessage} />}
+              {!cancelled && <RepairPayoutNote request={r} onReload={reload} onMessage={setMessage} />}
             </div>
           );
         }

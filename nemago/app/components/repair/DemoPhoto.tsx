@@ -5,6 +5,32 @@ import { photoLabel } from "@/lib/repair";
 // in the app's colours and always carry a "Demo photo" tag.
 function Scene({ id }: { id: string }) {
   switch (id) {
+    case "under_hood":
+      return (
+        <>
+          <rect x="14" y="20" width="212" height="128" rx="10" fill="#cbd5e1" />
+          <rect x="28" y="34" width="104" height="70" rx="8" fill="#475569" />
+          <g fill="#1e293b">
+            <circle cx="50" cy="56" r="9" />
+            <circle cx="82" cy="56" r="9" />
+            <circle cx="114" cy="56" r="9" />
+            <circle cx="50" cy="84" r="9" />
+            <circle cx="82" cy="84" r="9" />
+            <circle cx="114" cy="84" r="9" />
+          </g>
+          <rect x="146" y="34" width="66" height="40" rx="5" fill="#334155" />
+          <rect x="156" y="26" width="14" height="10" rx="2" fill="#94a3b8" />
+          <rect x="188" y="26" width="14" height="10" rx="2" fill="#94a3b8" />
+          <text x="179" y="60" textAnchor="middle" fontSize="13" fontWeight="800" fill="#f8fafc">
+            12V
+          </text>
+          <path d="M132 90 C150 90 150 118 176 118 L212 118" fill="none" stroke="#0f172a" strokeWidth="9" strokeLinecap="round" />
+          <circle cx="176" cy="96" r="12" fill="#38bdf8" />
+          <circle cx="176" cy="96" r="6" fill="#0ea5e9" />
+          <rect x="30" y="116" width="92" height="18" rx="5" fill="#94a3b8" />
+          <path d="M42 125 h68" stroke="#475569" strokeWidth="3" strokeLinecap="round" />
+        </>
+      );
     case "brake_pads":
       return (
         <>
