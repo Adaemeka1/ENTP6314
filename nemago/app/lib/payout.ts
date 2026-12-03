@@ -28,7 +28,7 @@ export async function payMechanic(
   const group = "dispatch_" + requestId;
 
   try {
-    if (share <= 0) throw new Error("the mechanic's share is not positive");
+    if (share <= 0) throw new Error("the technician's share is not positive");
 
     const existing = await stripe.transfers.list({ transfer_group: group, limit: 1 });
     let transferId = existing.data[0]?.id;

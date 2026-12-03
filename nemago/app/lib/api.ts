@@ -52,6 +52,10 @@ const SAFE_ERRORS = [
   "invalid_quote",
   "cannot_decline",
   "cannot_approve",
+  "consent_required",
+  "photo_not_allowed",
+  "photo_exists",
+  "photo_missing",
 ];
 
 export function safeError(message: string | undefined) {

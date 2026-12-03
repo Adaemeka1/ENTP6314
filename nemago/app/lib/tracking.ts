@@ -39,7 +39,7 @@ export function trackingState(input: {
   const etaText = remaining <= ARRIVING_SECONDS ? "Arriving now" : Math.ceil(remaining / 60) + " min";
 
   if (elapsed < ASSIGNED_SECONDS) {
-    return { phase: "assigned", label: "Mechanic assigned", etaText, fraction: 0 };
+    return { phase: "assigned", label: "Technician assigned", etaText, fraction: 0 };
   }
   const travelSeconds = Math.max(1, totalSeconds - ASSIGNED_SECONDS);
   const fraction = Math.min(1, (elapsed - ASSIGNED_SECONDS) / travelSeconds);

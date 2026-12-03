@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BookingChooser } from "@/components/booking/BookingChooser";
 import { CheckoutSummary, linesFromTransaction } from "@/components/booking/CheckoutSummary";
 import { ReceiptDetails, bookingTitle } from "@/components/booking/ReceiptDetails";
+import { DigitalReceipt } from "@/components/DigitalReceipt";
 import { LiveStatus } from "@/components/LiveStatus";
 import { MatchPanel } from "@/components/MatchPanel";
 import { RateTipCard } from "@/components/RateTipCard";
@@ -47,6 +48,17 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
   const quoteFor = active?.status === "diagnosed" ? active.id : last?.status === "completed" ? last.id : null;
   const { quote, reload: reloadQuote } = useRepairQuote(quoteFor);
 
+  // When a job has closed (completed, declined or cancelled), ask the server to delete the
+  // driver's issue photo. The server also does this itself; this just makes sure it happens
+  // right away (for example after "Decline Repair", which runs in the database). Once per job.
+  const purgedFor = useRef<string | null>(null);
+  const closedId = last && (last.status === "completed" || last.status === "cancelled") ? last.id : null;
+  useEffect(() => {
+    if (!closedId || purgedFor.current === closedId) return;
+    purgedFor.current = closedId;
+    void postJson("/api/photo/purge", {});
+  }, [closedId]);
+
   // Sends the driver back to Stripe's secure page for an unpaid booking.
   async function continuePayment(id: string) {
     setBusy(true);
@@ -64,7 +76,7 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
   async function cancel(id: string, nonRefundable = false) {
     if (
       nonRefundable &&
-      !window.confirm("Your mechanic has already arrived, so cancelling now is NOT refunded. Cancel anyway?")
+      !window.confirm("Your technician has already arrived, so cancelling now is NOT refunded. Cancel anyway?")
     ) {
       return;
     }
@@ -131,13 +143,14 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
             )}
           {last?.status === "cancelled" && last.refund_status === "none" && last.arrived_at && (
             <div className="notice notice-success">
-              Your last request was cancelled after your mechanic arrived, so it wasn&rsquo;t refunded.
+              Your last request was cancelled after your technician arrived, so it wasn&rsquo;t refunded.
             </div>
           )}
           {last?.status === "cancelled" && last.refund_status === "none" && !last.arrived_at && !last.diagnosis && (
             <div className="notice notice-success">Your last request was cancelled.</div>
           )}
           {last?.status === "completed" && quote && <RepairOutcomeNote quote={quote} />}
+          {last?.status === "completed" && <DigitalReceipt request={last} quote={quote} />}
           {last?.status === "completed" && (
             <RateTipCard requestId={last.id} mechanicName={last.mechanic_first_name} checkout={checkout} />
           )}
@@ -149,7 +162,7 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
         <div className="card">
           <span className="badge">Payment needed</span>
           <h2 className="pay-title">Finish paying to send your request</h2>
-          <p className="muted">Mechanics will see your request as soon as your payment goes through.</p>
+          <p className="muted">Technicians will see your request as soon as your payment goes through.</p>
           <p className="small">
             <strong>Booking:</strong> {bookingTitle(active)}
             {vehicle && (
@@ -175,9 +188,9 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
 
       {active?.status === "open" && (
         <div className="card">
-          <span className="badge">Looking for a mechanic</span>
+          <span className="badge">Looking for a technician</span>
           <h2 className="pay-title">Payment received. Your request has been sent</h2>
-          <p className="muted">Verified mechanics can see it right now. This page updates the moment one accepts.</p>
+          <p className="muted">Verified technicians can see it right now. This page updates the moment one accepts.</p>
           <p className="small">
             <strong>Booking:</strong> {bookingTitle(active)}
             {vehicle && (
@@ -195,7 +208,7 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
           <MatchPanel requestId={active.id} status={active.status} etaMinutes={active.eta_minutes} />
           {secondsSince(active.opened_at ?? active.created_at, now) > WAIT_SECONDS && (
             <div className="notice notice-error">
-              No mechanic has accepted yet. You can keep waiting, or cancel for a full refund and call a local shop
+              No technician has accepted yet. You can keep waiting, or cancel for a full refund and call a local shop
               or roadside service. If you feel unsafe, move away from traffic and call 911.
             </div>
           )}
@@ -208,7 +221,7 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
       {active?.status === "accepted" && (
         <div className="card job-matched">
           <span className="badge badge-success">You&rsquo;re matched!</span>
-          <h2 className="pay-title">{active.mechanic_first_name ?? "A mechanic"} is on the way</h2>
+          <h2 className="pay-title">{active.mechanic_first_name ?? "A technician"} is on the way</h2>
           <JobTracker
             requestId={active.id}
             status={active.status}
@@ -233,7 +246,7 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
           </p>
           <ReceiptDetails request={active} />
           <MatchPanel requestId={active.id} status={active.status} etaMinutes={active.eta_minutes} />
-          <p className="muted small">You can cancel for a full refund until your mechanic arrives.</p>
+          <p className="muted small">You can cancel for a full refund until your technician arrives.</p>
           <button type="button" className="btn btn-google" onClick={() => cancel(active.id)} disabled={busy}>
             {busy ? "Cancelling…" : "Cancel and get a full refund"}
           </button>
@@ -243,10 +256,10 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
       {(active?.status === "arrived" || active?.status === "diagnosed") && (
         <div className="card job-matched">
           <span className="badge badge-success">
-            {active.status === "diagnosed" ? "Diagnosis recorded" : "Your mechanic has arrived"}
+            {active.status === "diagnosed" ? "Diagnosis recorded" : "Your technician has arrived"}
           </span>
           <h2 className="pay-title">
-            {active.mechanic_first_name ?? "Your mechanic"}{" "}
+            {active.mechanic_first_name ?? "Your technician"}{" "}
             {active.status === "diagnosed" ? "found the problem" : "is with your car"}
           </h2>
           <JobTracker
@@ -283,7 +296,7 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
           </p>
           <ReceiptDetails request={active} />
           <p className="muted small">
-            Your mechanic is on site, so this payment is no longer refundable, whether the job is completed or
+            Your technician is on site, so this payment is no longer refundable, whether the job is completed or
             cancelled.
           </p>
           {quote?.status !== "paid" && (

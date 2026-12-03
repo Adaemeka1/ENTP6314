@@ -32,7 +32,7 @@ export default async function BookDiagnosis({
       </Link>
       <h1>Something Is Wrong</h1>
       <p className="muted">
-        Take a breath. Tell us about your car and what&rsquo;s happening, and a verified mechanic will come to
+        Take a breath. Tell us about your car and what&rsquo;s happening, and a verified technician will come to
         you to diagnose it.
       </p>
       <p className="safety-note">

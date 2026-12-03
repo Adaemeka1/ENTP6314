@@ -184,7 +184,7 @@ export function VehicleManager({
         <div className="card">
           <strong>No cars saved yet</strong>
           <p className="muted">
-            Add your car below. It makes triage and mechanic requests faster, and the mechanic knows
+            Add your car below. It makes triage and technician requests faster, and the technician knows
             exactly what they&rsquo;re working on.
           </p>
         </div>

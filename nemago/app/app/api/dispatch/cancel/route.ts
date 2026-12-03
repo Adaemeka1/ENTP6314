@@ -1,5 +1,6 @@
 import { getSignedInUser, json, notConfigured, readJson, safeError } from "@/lib/api";
 import { payMechanic, type PayoutJob } from "@/lib/payout";
+import { purgeClosedIssuePhotos } from "@/lib/photoCleanup";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -36,6 +37,9 @@ export async function POST(request: Request) {
     payout?: PayoutJob | null;
   };
   const stripe = getStripe();
+
+  // The request is cancelled: delete the driver's issue photo.
+  await purgeClosedIssuePhotos(admin);
 
   if (!info.was_paid) {
     // Close any unpaid checkout pages so they can't be paid by mistake. If one

@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "NemaGo",
-  description: "A verified mobile mechanic, a locked price, at your car.",
+  description: "A verified mobile technician, a locked price, at your car.",
 };
 
 export const viewport: Viewport = {

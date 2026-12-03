@@ -32,7 +32,7 @@ const EMERGENCY: Problem = {
       "Fire, no brakes, or losing steering can be dangerous very quickly.",
     level: "stop",
     safety: "Pull over somewhere safe, turn the car off, and get everyone away from the road.",
-    nextStep: "Call 911 if there is fire or you can't stop. Once you're safe, we can send a mechanic.",
+    nextStep: "Call 911 if there is fire or you can't stop. Once you're safe, we can send a technician.",
   },
 };
 
@@ -46,7 +46,7 @@ const PROBLEMS: Problem[] = [
         "This usually means coolant (the liquid that keeps your engine cool) is leaking onto hot parts, or the engine is overheating. A cracked hose or a bad radiator cap are common causes. (Thin white vapor from the tailpipe on a cold morning is normal and goes away.)",
       level: "stop",
       safety: "Pull over and turn the engine off. Don't open the radiator cap while it's hot, because it can spray scalding liquid.",
-      nextStep: "Let it cool for about 30 minutes, then have a mechanic look at it before you drive again.",
+      nextStep: "Let it cool for about 30 minutes, then have a technician look at it before you drive again.",
     },
   },
   {
@@ -57,7 +57,7 @@ const PROBLEMS: Problem[] = [
         "The engine is getting too much fuel. A dirty air filter or a leaky fuel injector are the usual reasons.",
       level: "careful",
       safety: "It's usually okay to drive a short way, but your gas mileage will drop and it can get worse.",
-      nextStep: "Book a mechanic to check the air filter and fuel system soon.",
+      nextStep: "Book a technician to check the air filter and fuel system soon.",
     },
   },
   {
@@ -68,7 +68,7 @@ const PROBLEMS: Problem[] = [
         "Your engine is probably burning oil. Worn engine seals or piston rings can let oil leak into the engine.",
       level: "careful",
       safety: "Check your oil level when the engine is cool. If it's very low, don't drive until you add oil.",
-      nextStep: "Have a mechanic check for oil leaks and worn seals.",
+      nextStep: "Have a technician check for oil leaks and worn seals.",
     },
   },
   {
@@ -90,7 +90,7 @@ const PROBLEMS: Problem[] = [
         "If you hear clicking or the engine turns over slowly, the battery is probably weak or the battery clamps are loose or rusty. If nothing happens and the lights are dead, the battery is likely empty. If it cranks but never catches, it could be a fuel or spark problem.",
       level: "ok",
       safety: "You're not in danger, you just can't drive it yet.",
-      nextStep: "A mobile mechanic can test the battery and jump or replace it right where you are.",
+      nextStep: "A mobile technician can test the battery and jump or replace it right where you are.",
     },
   },
   {
@@ -101,7 +101,7 @@ const PROBLEMS: Problem[] = [
         "Squealing usually means the brake pads are getting thin. Grinding means they're worn down to metal and can damage the discs. A soft or spongy pedal can mean air or low fluid in the brake lines.",
       level: "careful",
       safety: "Drive slowly and leave extra space. If the pedal feels soft or sinks, don't drive.",
-      nextStep: "Get your brakes checked soon. A mechanic can replace pads at your location.",
+      nextStep: "Get your brakes checked soon. A technician can replace pads at your location.",
     },
   },
   {
@@ -123,7 +123,7 @@ const PROBLEMS: Problem[] = [
         "The engine is getting too hot. Low coolant, a leak, a bad thermostat, or a broken fan are the usual causes.",
       level: "stop",
       safety: "Pull over and turn the engine off. Driving hot can ruin the engine.",
-      nextStep: "Wait for it to cool, then call a mechanic. Don't open the radiator cap while it's hot.",
+      nextStep: "Wait for it to cool, then call a technician. Don't open the radiator cap while it's hot.",
     },
   },
   {
@@ -131,7 +131,7 @@ const PROBLEMS: Problem[] = [
     reply: {
       headline: "The check engine light is on",
       explanation:
-        "Your car's computer found a problem. It can be small, like a loose gas cap, or bigger, like a bad sensor or worn spark plugs. A mechanic reads a code to find out which.",
+        "Your car's computer found a problem. It can be small, like a loose gas cap, or bigger, like a bad sensor or worn spark plugs. A technician reads a code to find out which.",
       level: "careful",
       safety: "If the light stays steady, you can usually drive to get it checked soon. If it's flashing, stop driving, because it can damage the engine.",
       nextStep: "Check that your gas cap is tight, then book a code scan.",
@@ -145,7 +145,7 @@ const PROBLEMS: Problem[] = [
         "That usually means the car isn't charging its battery. The alternator or the belt that spins it is the likely cause.",
       level: "careful",
       safety: "The car will run on the battery for a little while and then die. Turn off the AC and radio and get somewhere safe.",
-      nextStep: "A mechanic can test the alternator on site.",
+      nextStep: "A technician can test the alternator on site.",
     },
   },
   {
@@ -167,7 +167,7 @@ const PROBLEMS: Problem[] = [
         "A flat or slowly leaking tire is most often a nail or screw, a bad valve stem, or a tire that has lost its seal on the wheel.",
       level: "careful",
       safety: "Don't drive on a flat tire, because it can wreck the wheel. A tire that's just a bit low can usually make it to a safe place.",
-      nextStep: "A mechanic can patch or swap the tire where you're parked.",
+      nextStep: "A technician can patch or swap the tire where you're parked.",
     },
   },
   {
@@ -178,7 +178,7 @@ const PROBLEMS: Problem[] = [
         "Shaking at highway speed is often unbalanced tires. Shaking only when you brake usually points to warped brake discs. Shaking when stopped can mean worn spark plugs or engine mounts.",
       level: "careful",
       safety: "Slow down and avoid highways until it's checked.",
-      nextStep: "Tell me when it shakes (speed, braking, or sitting still) and a mechanic can narrow it down.",
+      nextStep: "Tell me when it shakes (speed, braking, or sitting still) and a technician can narrow it down.",
     },
   },
   {
@@ -189,7 +189,7 @@ const PROBLEMS: Problem[] = [
         "Burning rubber can be a slipping belt or a hose touching something hot. A burning oil smell can be oil leaking onto the hot engine. A sharp plastic or electrical smell can mean a wiring problem.",
       level: "careful",
       safety: "If it smells like electrical or plastic, stop and turn the car off.",
-      nextStep: "Look for smoke or drips, and have a mechanic check it soon.",
+      nextStep: "Look for smoke or drips, and have a technician check it soon.",
     },
   },
   {
@@ -200,7 +200,7 @@ const PROBLEMS: Problem[] = [
         "The color tells you a lot. Green, orange or pink is usually coolant. Brown or black is usually oil. Red or reddish-brown can be transmission or power steering fluid. Clear water under the front is usually normal AC water.",
       level: "careful",
       safety: "If the fluid is clear and slippery near a wheel, it could be brake fluid. Don't drive in that case.",
-      nextStep: "Tell me the color and where it is, and a mechanic can find the source.",
+      nextStep: "Tell me the color and where it is, and a technician can find the source.",
     },
   },
   {
@@ -211,7 +211,7 @@ const PROBLEMS: Problem[] = [
         "Ticking can mean low oil or worn engine parts. A clunk over bumps often means worn suspension parts. A deep knock from the engine can be serious.",
       level: "careful",
       safety: "Check your oil. If there's a deep knock from the engine, stop driving.",
-      nextStep: "Have a mechanic listen to it in person.",
+      nextStep: "Have a technician listen to it in person.",
     },
   },
   {
@@ -222,7 +222,7 @@ const PROBLEMS: Problem[] = [
         "A dirty fuel filter, old spark plugs, or a bad sensor can all make an engine stumble or cut out.",
       level: "careful",
       safety: "Stalling in traffic is risky. Avoid busy roads until it's fixed.",
-      nextStep: "Book a mechanic to check the fuel and spark systems.",
+      nextStep: "Book a technician to check the fuel and spark systems.",
     },
   },
   {
@@ -244,7 +244,7 @@ const NOT_SURE: Reply = {
     "I can't tell what's wrong from that. It helps to know what you see, hear or smell, and when it happens.",
   level: "unsure",
   safety: "If it feels unsafe to drive, trust your gut and stop somewhere safe.",
-  nextStep: "Try describing it another way, or book a diagnostic visit and a mechanic will take a look in person.",
+  nextStep: "Try describing it another way, or book a diagnostic visit and a technician will take a look in person.",
 };
 
 function clean(text: string) {

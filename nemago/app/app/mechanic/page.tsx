@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { firstName, requireProfile } from "@/lib/profile";
 
-export const metadata = { title: "Mechanic · NemaGo" };
+export const metadata = { title: "Technician · NemaGo" };
 
 export default async function MechanicHome({
   searchParams,
@@ -27,7 +27,7 @@ export default async function MechanicHome({
           </p>
           <ol className="steps">
             <li>Driver’s licence and photo ID</li>
-            <li>Mechanic certifications (for example ASE)</li>
+            <li>Technician certifications (for example ASE)</li>
             <li>Insurance</li>
             <li>Background check</li>
           </ol>

@@ -41,7 +41,7 @@ export const SYMPTOMS: Option[] = [
 ];
 
 export const DEMO_TRIAGE_NOTE =
-  "Demo triage: built from simple rules using the warning lights, symptoms and description you chose. No AI vision model has looked at a photo. A mechanic confirms the real cause in person.";
+  "Demo triage: built from simple rules using the warning lights, symptoms and description you chose. No AI vision model has looked at a photo. A technician confirms the real cause in person.";
 
 export type SafetyCall = "safe" | "dont_drive" | "move_now";
 export type ConfidenceLevel = "Low" | "Medium" | "High";
@@ -88,7 +88,7 @@ const RULES: Rule[] = [
     steps: [
       "Pull over somewhere safe and turn the engine off.",
       "Let it cool for about 30 minutes. Never open the radiator cap while it's hot.",
-      "Don't drive it again until a mechanic has looked at it.",
+      "Don't drive it again until a technician has looked at it.",
     ],
     safety: (has) =>
       has("light", "coolant_temp") || has("symptom", "overheating") || has("symptom", "smoke_white")
@@ -105,7 +105,7 @@ const RULES: Rule[] = [
     steps: [
       "Turn off the radio, lights and A/C to save power.",
       "If you're parked somewhere unsafe, turn on your hazard lights.",
-      "A mobile mechanic can test and jump or replace the battery where you are.",
+      "A mobile technician can test and jump or replace the battery where you are.",
     ],
     safety: (has) =>
       has("symptom", "wont_start") || has("symptom", "clicking")
@@ -122,7 +122,7 @@ const RULES: Rule[] = [
     steps: [
       "Leave extra space around other cars and brake early.",
       "Avoid highways and hills until your brakes are checked.",
-      "If the pedal sinks to the floor, stop driving and book a mechanic to you.",
+      "If the pedal sinks to the floor, stop driving and book a technician to you.",
     ],
     safety: (has) =>
       has("symptom", "soft_brake") || has("light", "brake") || has("symptom", "grinding")
@@ -139,7 +139,7 @@ const RULES: Rule[] = [
     steps: [
       "Check the tire for a visible nail or screw, but don't pull it out.",
       "If you have a spare and know how to fit it safely, that gets you to a shop.",
-      "Otherwise a mechanic can patch or swap the tire where you're parked.",
+      "Otherwise a technician can patch or swap the tire where you're parked.",
     ],
     safety: (has) =>
       has("symptom", "flat_tire")
@@ -156,7 +156,7 @@ const RULES: Rule[] = [
     steps: [
       "Switch the engine off and wait a few minutes.",
       "When it's cool, check the oil with the dipstick. If it's low, don't drive.",
-      "A mobile mechanic can add oil and check for a leak or a failing part.",
+      "A mobile technician can add oil and check for a leak or a failing part.",
     ],
     safety: (has) =>
       has("light", "oil_pressure")
@@ -173,7 +173,7 @@ const RULES: Rule[] = [
     steps: [
       "Check that your gas cap is tight. A loose cap can trigger this light.",
       "If the light is flashing, stop driving: that can damage the engine.",
-      "A mechanic can read the fault code on site to see exactly which part is reporting.",
+      "A technician can read the fault code on site to see exactly which part is reporting.",
     ],
     safety: (has) =>
       has("symptom", "stalling")
@@ -190,7 +190,7 @@ const RULES: Rule[] = [
     steps: [
       "Listen for whether the squeal is loudest when you start the car or turn the wheel.",
       "Short trips are usually okay, but if the belt snaps you'll lose steering assist and battery charging.",
-      "Belt replacement is a quick job a mobile mechanic can do on site.",
+      "Belt replacement is a quick job a mobile technician can do on site.",
     ],
     safety: () => SAFE_TO_DRIVE("Short trips are usually okay. If the belt snaps you'll lose power steering and battery charging."),
   },
@@ -203,7 +203,7 @@ const RULES: Rule[] = [
     steps: [
       "Notice when it happens: at highway speed, when braking, or over bumps.",
       "Slow down and avoid highways until it's checked.",
-      "Tell the mechanic what you noticed. It narrows the cause quickly.",
+      "Tell the technician what you noticed. It narrows the cause quickly.",
     ],
     safety: () => SAFE_TO_DRIVE("Slow down and avoid highways until it's checked."),
   },
@@ -216,7 +216,7 @@ const RULES: Rule[] = [
     steps: [
       "Check your oil level when the engine is cool.",
       "A dirty air filter or a worn seal is a common cause.",
-      "A mechanic can find the source on site.",
+      "A technician can find the source on site.",
     ],
     safety: () => SAFE_TO_DRIVE("Check your oil first. If it's low, don't drive."),
   },
@@ -241,7 +241,7 @@ const RULES: Rule[] = [
     steps: [
       "Look at the color on the ground: green, orange or pink is usually coolant; brown or black is oil.",
       "Clear, slippery fluid near a wheel could be brake fluid. Don't drive in that case.",
-      "Take a photo of the spot to show the mechanic.",
+      "Take a photo of the spot to show the technician.",
     ],
     safety: () => DONT_DRIVE("Until we know which fluid it is, avoid driving. A brake or coolant leak can be dangerous."),
   },
@@ -254,7 +254,7 @@ const RULES: Rule[] = [
     steps: [
       "Pull over safely and look for smoke.",
       "If it smells like plastic or electrical, turn the car off.",
-      "Have a mechanic find the source before you drive again.",
+      "Have a technician find the source before you drive again.",
     ],
     safety: () => DONT_DRIVE("A burning smell can mean a part is overheating. Stop somewhere safe and avoid driving until it's checked."),
   },
@@ -286,12 +286,12 @@ export function runTriage(input: TriageInput): TriageResult {
         label: "Move to safety now",
         detail: "Get everyone away from the road. Call 911 if there is fire or you can't stop.",
       },
-      recommendedService: "Emergency: get safe and call 911 first. Book a mechanic once you're out of danger.",
+      recommendedService: "Emergency: get safe and call 911 first. Book a technician once you're out of danger.",
       diagnosticVisit: false,
       nextSteps: [
         "Turn the car off and get out if it's safe to do so.",
         "Move away from traffic and call 911 if there is fire or you cannot stop.",
-        "Once you're safe, you can book a mechanic.",
+        "Once you're safe, you can book a technician.",
       ],
       signalsUsed: ["Your description mentions an emergency"],
     };
@@ -333,7 +333,7 @@ export function runTriage(input: TriageInput): TriageResult {
 
   // How sure are we? Several different kinds of signal agreeing counts for more.
   let level: ConfidenceLevel = "Low";
-  let reason = "There isn't enough to be sure, so a mechanic should look at it in person.";
+  let reason = "There isn't enough to be sure, so a technician should look at it in person.";
   if (top) {
     const margin = top.score - (second?.score ?? 0);
     if (top.score >= 5 && top.kinds.size >= 2 && margin >= 1.5) {
@@ -374,7 +374,7 @@ export function runTriage(input: TriageInput): TriageResult {
     confidence: { level, reason },
     safety,
     recommendedService: diagnosticVisit
-      ? "Diagnostic visit: a mechanic inspects your car in person and tells you what's wrong."
+      ? "Diagnostic visit: a technician inspects your car in person and tells you what's wrong."
       : top.rule.service,
     diagnosticVisit,
     nextSteps: top ? top.rule.steps : ["Describe what you see, hear or smell, or pick a warning light, for a better result."],

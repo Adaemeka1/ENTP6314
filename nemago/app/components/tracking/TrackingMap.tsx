@@ -81,7 +81,7 @@ export function TrackingMap({
         }),
         keyboard: false,
         zIndexOffset: 1000,
-        title: "Your mechanic",
+        title: "Your technician",
       }).addTo(map);
 
       map.fitBounds(road.getBounds(), { padding: [36, 36] });
@@ -115,7 +115,7 @@ export function TrackingMap({
       ref={holder}
       className="track-map"
       role="img"
-      aria-label="Street map showing your mechanic's route to you"
+      aria-label="Street map showing your technician's route to you"
     />
   );
 }

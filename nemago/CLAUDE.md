@@ -93,6 +93,8 @@ Backend API routes (all in `app/app/api/`, all server-only):
 | `POST /api/repair/complete` | Accepting mechanic | "Mark repair complete": closes the job and pays 90% of (labor - $80) by Stripe transfer. Safe to repeat (never pays twice) |
 | `POST /api/review` | Driver | Saves the star rating, tags and comment for their completed job, then opens Stripe Checkout for the chosen tip |
 | `POST /api/tip` | Driver | Opens Stripe Checkout again for a tip they chose but didn't pay. 100% goes to the mechanic when the webhook confirms it |
+| `POST /api/photo/purge` | Any signed-in user (the driver's screen calls it when a job closes) | Deletes the issue photos of jobs that are already closed. Takes no input |
+| `GET /api/cron/purge-photos` | Vercel cron, daily (public, no input) | Same clean-up as a safety net |
 | `POST /api/dispatch/cancel` | Driver | Cancels the request. Before the mechanic arrives: full refund. After arrival: no refund, the mechanic is paid their 90% |
 
 Shared server code: `app/lib/stripe.ts` (Stripe client, site URL),
@@ -158,7 +160,9 @@ Money rules:
 - **Parts policy:** NemaGo buys all parts; the warranty is the manufacturer's, NemaGo does not warranty parts itself. No customer-supplied parts, no mechanic
   reimbursement. The policy text (`PartsTrustBadge`) must appear on every checkout screen.
   Store and order number in `parts_orders` are entered by staff via SQL until a real store
-  integration exists. Never invent them.
+  integration exists. Never invent them. (Owner-approved exception: the technician's parts card shows a
+  **labelled "Demo order"** sample store and 4-digit pickup PIN until a real store connection exists; see
+  "Launch-readiness updates" below. Real staff-entered values always win, and the demo label must stay.)
 - **Refund cut-off** is the "I've arrived" tap (`/api/dispatch/arrive`), not the diagnosis note.
 
 ### Live job tracking map (driver screen)
@@ -271,7 +275,8 @@ Money rules:
   result must stay labelled "Demo triage". **Do not add an AI/vision provider or key without
   the owner's explicit approval** (new major service). When one is approved it plugs in
   behind `/api/triage` with the same request and response shape.
-- **Photos never leave the device.** `PhotoDropZone` only previews the file. Do not upload
+- **Triage photos never leave the device.** `PhotoDropZone` (triage screen) only previews the file. The booking screens
+  use it differently (see "Driver issue photo" below). Do not upload
   or store photos until a consent and storage flow exists (see the PRD data table).
 - **The handoff to a request** goes through `sessionStorage` (`nemago.triage`, expires in an
   hour), never the URL, so no symptom text ends up in an address. The request screen then
@@ -280,6 +285,44 @@ Money rules:
   the vehicle is only text in the existing description, not a new column.
 - Triage must route low-confidence results to a **diagnostic visit**, never a specific
   repair (PRD F1).
+
+### Launch-readiness updates (technician wording, issue photo, parts PIN, safety check, receipt)
+
+- **"Technician" in the UI.** Everything people read says "technician" / "Technician". Code, routes
+  (`/mechanic/...`), database names (`mechanic_id`, `mechanic_first_name`, `is_verified_mechanic()`), and
+  the role value `"mechanic"` stay as they are so nothing breaks. New text must say "technician". Brand
+  names like YourMechanic are left alone.
+- **Driver issue photo** (run `app/supabase/issue-photos.sql` first; if it hasn't been run, the photo
+  field uploads fail with a friendly message and the technician view shows nothing). The driver adds a photo
+  on either booking screen and must tick a consent box. After `/api/checkout` saves the booking (it now also
+  returns `requestId`), the browser re-saves the picture as a plain JPEG (drops GPS tags), uploads it to the
+  PRIVATE bucket `issue-photos` at `<requestId>/issue.jpg`, then calls the RPC `attach_issue_photo`
+  (records consent, path computed in the database). Code: `components/booking/IssuePhotoField.tsx`,
+  `lib/issuePhoto.ts`, `lib/issuePhotoConst.ts`, `components/IssuePhoto.tsx` (technician view with
+  tap-to-enlarge, signed link valid 10 minutes), table `job_photos`.
+  **Access:** the driver reads their own; a verified technician reads it only while the job is `open` or
+  assigned to them. **Deletion:** a trigger marks the photo closed when the job becomes `completed` or
+  `cancelled` (technicians lose access at once); `lib/photoCleanup.ts` then deletes the file from Storage
+  (called from the webhook, `/api/dispatch/complete`, `/api/dispatch/cancel`, `/api/photo/purge` which the
+  driver's screen calls when a job closes, and a daily Vercel cron `/api/cron/purge-photos` in `vercel.json`
+  as the safety net). The cron route is public (no input; it only deletes photos of already-closed jobs).
+  Photos are NOT kept for training; that needs its own consent first. Deleting rows in Storage with SQL does
+  not remove the file: always delete through the Storage API.
+- **Parts status and pickup PIN** (`components/booking/PartsPickupCard.tsx`, `lib/partsStatus.ts`): the card
+  moves by itself Order received -> Being processed -> **Processed & Ready for Pickup** (green), counted from
+  the accept time (6 s / 18 s), or from page load with the hidden `?demo=fast` (2 s / 5 s). When ready it shows
+  the store, a 4-digit Order Pickup PIN and "Government Photo ID Required at Counter". **DEMO:** the timer,
+  sample store name and PIN (made from the job id) are not real; the card says "Demo order" unless staff
+  entered a real store name. Staff-set `ready` / `picked_up` always win.
+- **On-site safety check** (`components/SafetyCheck.tsx`): after "I've arrived", the diagnosis form and
+  "Mark job complete" stay hidden until the technician ticks "Vehicle VIN / plate verified" and "Parked safely
+  away from traffic". Remembered on the device only; NOT saved to the database.
+- **Digital receipt & warranty** (`components/DigitalReceipt.tsx`, `lib/warranty.ts`,
+  `components/booking/WarrantyNotice.tsx`): on the driver's completed job, itemizes the visit, any approved
+  repair (parts, labor, the $80.00 diagnostic credit applied, balance), the total, and a "6-Month Labor
+  Warranty" badge (only when work was actually done). The owner's warranty notice appears on both booking
+  screens, the repair approval card and the receipt. Note: the notice mentions customer-supplied parts, but
+  our parts policy does not allow them; the wording is the owner's, kept as written.
 
 ## Design system
 

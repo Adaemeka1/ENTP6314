@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { PartsPickupCard } from "@/components/booking/PartsPickupCard";
 import { bookingTitle } from "@/components/booking/ReceiptDetails";
+import { IssuePhoto } from "@/components/IssuePhoto";
 import { LiveStatus } from "@/components/LiveStatus";
 import { MatchBreakdown } from "@/components/MatchBreakdown";
+import { SafetyCheck } from "@/components/SafetyCheck";
 import { DiagnosedJobCard, RepairPayoutNote } from "@/components/repair/MechanicRepair";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -225,6 +227,7 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
             {r.area} · {timeAgo(r.opened_at ?? r.created_at, now)}
           </p>
           {r.problem && r.booking_type === "diagnosis" && <p className="small">{r.problem}</p>}
+          <IssuePhoto requestId={r.id} />
           {earnings(r) && (
             <p className="small">
               <strong>You receive {earnings(r)}</strong>{" "}
@@ -288,6 +291,7 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
                   </>
                 )}
               </p>
+              <IssuePhoto requestId={r.id} />
               <PartsPickupCard request={r} />
               {!arrived && (
                 <>
@@ -324,16 +328,18 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
                       </button>
                     </>
                   )}
-                  <DiagnosisForm
-                    requestId={r.id}
-                    disabled={busyId !== ""}
-                    onSaved={reload}
-                    onError={setMessage}
-                  />
+                  <SafetyCheck requestId={r.id}>
+                    <DiagnosisForm
+                      requestId={r.id}
+                      disabled={busyId !== ""}
+                      onSaved={reload}
+                      onError={setMessage}
+                    />
+                  </SafetyCheck>
                 </>
               )}
               {arrived && !isDiag && (
-                <>
+                <SafetyCheck requestId={r.id}>
                   <p className="muted small">
                     Finish the service, then mark it complete. You&rsquo;re paid {earnings(r)} when you do.
                   </p>
@@ -345,7 +351,7 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
                   >
                     {busyId === r.id ? "Completing…" : "Mark job complete"}
                   </button>
-                </>
+                </SafetyCheck>
               )}
             </div>
           );

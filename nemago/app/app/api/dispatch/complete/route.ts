@@ -1,5 +1,6 @@
 import { getSignedInUser, json, notConfigured, readJson, safeError } from "@/lib/api";
 import { payMechanic, type PayoutJob } from "@/lib/payout";
+import { purgeClosedIssuePhotos } from "@/lib/photoCleanup";
 import { getStripe } from "@/lib/stripe";
 import { createAdminClient } from "@/lib/supabase/admin";
 
@@ -27,6 +28,9 @@ export async function POST(request: Request) {
     p_mechanic_id: user.id,
   });
   if (error) return json({ error: safeError(error.message) }, 409);
+
+  // The job is closed: delete the driver's issue photo.
+  await purgeClosedIssuePhotos(admin);
 
   const payout = (data as { payout: PayoutJob | null }).payout;
   if (!payout) return json({ ok: true, payout_status: "paid_out" });

@@ -91,7 +91,7 @@ export function ChatBox() {
       </form>
 
       <p className="muted small">
-        Demo helper: it matches key words and can be wrong. It is not a real mechanic, and
+        Demo helper: it matches key words and can be wrong. It is not a real technician, and
         nothing you type is saved.
       </p>
     </div>

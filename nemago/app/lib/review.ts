@@ -16,7 +16,7 @@ export const MIN_TIP_CENTS = 100; // $1
 export const MAX_TIP_CENTS = 20000; // $200
 export const MAX_COMMENT_LENGTH = 500;
 
-export const TIP_NOTE = "100% of your tip goes directly to your mechanic.";
+export const TIP_NOTE = "100% of your tip goes directly to your technician.";
 
 export type ReviewInput = {
   rating: number;

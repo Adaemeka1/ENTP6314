@@ -24,7 +24,7 @@ export function AuthCard({
     <main className="auth-page">
       <div className="auth-brand">
         <Logo />
-        <p className="auth-tagline">A verified mechanic. A locked price. Right where your car is.</p>
+        <p className="auth-tagline">A verified technician. A locked price. Right where your car is.</p>
       </div>
       <div className="auth-card">
         <h1>{title}</h1>
@@ -33,7 +33,7 @@ export function AuthCard({
       </div>
       <ul className="trust-row" aria-label="Why drivers trust NemaGo">
         <li>
-          <span className="badge badge-success">Verified mechanics</span>
+          <span className="badge badge-success">Verified technicians</span>
         </li>
         <li>
           <span className="badge badge-success">Price locked upfront</span>

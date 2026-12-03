@@ -26,7 +26,7 @@ export default async function DriverVehicles() {
       </Link>
       <h1>My vehicles</h1>
       <p className="muted">
-        Save your car once. You can pick it when you report a problem or request a mechanic.
+        Save your car once. You can pick it when you report a problem or request a technician.
       </p>
       <VehicleManager driverId={user.id} initial={(data ?? []) as Vehicle[]} setupProblem={Boolean(error)} />
     </AppShell>

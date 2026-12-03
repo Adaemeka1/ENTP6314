@@ -45,7 +45,7 @@ export function FeeTable() {
       </div>
       <div className="fee-row">
         <span>
-          <strong>Mechanic subscription</strong>
+          <strong>Technician subscription</strong>
           <br />
           <span className="muted small">Pretend billing screen for now</span>
         </span>

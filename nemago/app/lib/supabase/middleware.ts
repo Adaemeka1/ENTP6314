@@ -4,7 +4,9 @@ import { NextResponse, type NextRequest } from "next/server";
 // Pages anyone can open without being signed in.
 // /api/stripe/webhook is called by Stripe, which has no sign-in. It proves who it
 // is with a signature instead (checked inside the route).
-const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth", "/api/stripe/webhook"];
+// /api/cron/purge-photos is Vercel's daily clean-up: it takes no input and only deletes the
+// photos of jobs that are already closed.
+const PUBLIC_PATHS = ["/login", "/signup", "/forgot-password", "/auth", "/api/stripe/webhook", "/api/cron/purge-photos"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));

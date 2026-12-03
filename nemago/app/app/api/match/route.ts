@@ -65,7 +65,7 @@ export async function POST(request: Request) {
   if (job.status === "open") {
     const top = rankMechanics(candidates, job.problem, job.id)
       .slice(0, 3)
-      .map((m, i) => ({ label: "Mechanic " + (i + 1), ...toPublic(m) }));
+      .map((m, i) => ({ label: "Technician " + (i + 1), ...toPublic(m) }));
     return json({ mode: "ranking", considered: candidates.length, matches: top });
   }
 
@@ -82,6 +82,6 @@ export async function POST(request: Request) {
     mode: "matched",
     considered: candidates.length,
     rank,
-    matches: [{ label: firstName ?? "Your mechanic", ...toPublic(result) }],
+    matches: [{ label: firstName ?? "Your technician", ...toPublic(result) }],
   });
 }

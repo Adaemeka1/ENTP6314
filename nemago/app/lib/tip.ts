@@ -51,8 +51,8 @@ export async function createTipCheckout(args: {
             currency: "usd",
             unit_amount: review.tip_cents,
             product_data: {
-              name: "Tip for your mechanic",
-              description: "100% of your tip goes directly to your mechanic.",
+              name: "Tip for your technician",
+              description: "100% of your tip goes directly to your technician.",
             },
           },
         },
@@ -130,7 +130,7 @@ export async function handleTipPaid(stripe: Stripe, admin: Admin, session: Strip
   if (job.result !== "transfer") return; // already_sent
 
   if (!job.stripe_account_id || !job.request_id || !job.amount_cents) {
-    throw new Error("tip " + session.id + ": the mechanic has no Stripe payout account yet");
+    throw new Error("tip " + session.id + ": the technician has no Stripe payout account yet");
   }
 
   const group = tipGroup(job.request_id);

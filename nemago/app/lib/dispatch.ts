@@ -126,9 +126,9 @@ export function friendlyError(code: unknown) {
     case "already_active":
       return "You already have a request in progress.";
     case "already_taken":
-      return "Another mechanic just took this job.";
+      return "Another technician just took this job.";
     case "not_verified":
-      return "Your mechanic account isn't verified yet.";
+      return "Your technician account isn't verified yet.";
     case "payouts_not_set_up":
       return "Set up payouts first, then you can accept jobs.";
     case "cannot_cancel":
@@ -151,6 +151,12 @@ export function friendlyError(code: unknown) {
       return "This repair quote can't be declined anymore.";
     case "cannot_approve":
       return "This repair quote can't be approved right now.";
+    case "consent_required":
+      return "Please tick the box to agree to NemaGo storing your photo, or remove the photo.";
+    case "photo_not_allowed":
+      return "A photo can only be added while your booking is waiting for payment or a technician.";
+    case "photo_missing":
+      return "We couldn’t find the uploaded photo. Please try again.";
     case "invalid_input":
       return "Please check your answers and try again.";
     case "cannot_complete":

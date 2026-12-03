@@ -77,8 +77,8 @@ export function JobTracker({
   }, [requestId, status, etaMinutes]);
 
   const points = useMemo(() => route.points, [route]);
-  const name = mechanicName ?? "Your mechanic";
-  const steps = ["Mechanic assigned", "En route to your location", "Arrived"];
+  const name = mechanicName ?? "Your technician";
+  const steps = ["Technician assigned", "En route to your location", "Arrived"];
   const activeStep = state.phase === "assigned" ? 0 : state.phase === "enroute" ? 1 : 2;
 
   return (
@@ -117,7 +117,7 @@ export function JobTracker({
           </div>
         </div>
         <div className="mech-tags">
-          <span className="badge badge-success">Verified mechanic</span>
+          <span className="badge badge-success">Verified technician</span>
           {info?.ase && !info.ase.startsWith("No ") && <span className="badge badge-success">{info.ase}</span>}
         </div>
         {vehicle && <p className="mech-sub">Servicing your {vehicle}</p>}
@@ -136,7 +136,7 @@ export function JobTracker({
           </p>
         )}
         <p className="match-demo-note">
-          Demo tracking: the map position, rating and van are simulated from your mechanic&rsquo;s real accept time
+          Demo tracking: the map position, rating and van are simulated from your technician&rsquo;s real accept time
           and ETA. Certification is real.
         </p>
       </div>

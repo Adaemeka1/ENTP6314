@@ -50,7 +50,7 @@ export function MatchPanel({
         intro={
           m.label +
           " was matched to you" +
-          (data.rank ? ` (ranked #${data.rank} of ${data.considered} eligible mechanics)` : "") +
+          (data.rank ? ` (ranked #${data.rank} of ${data.considered} eligible technicians)` : "") +
           ". Here is why."
         }
       />
@@ -62,7 +62,7 @@ export function MatchPanel({
       <p className="match-title">Smart Dispatch Match</p>
       <p className="match-intro">
         Ranking {data.considered} verified {data.considered === 1 ? "mechanic" : "mechanics"} for your
-        problem. The first qualified mechanic to accept gets your job.
+        problem. The first qualified technician to accept gets your job.
       </p>
       {data.matches.map((m, i) => (
         <MatchBreakdown key={m.label} match={m} title={m.label} open={i === 0} />

@@ -24,7 +24,7 @@ function lineItems(priced: Priced) {
     items.push(
       line(
         "Tiered Labor",
-        `${shortServiceName(priced.service)} · mobile mechanic labor, ${priced.tier.label} pricing`,
+        `${shortServiceName(priced.service)} · mobile technician labor, ${priced.tier.label} pricing`,
         priced.laborAndDiagCents,
       ),
     );
@@ -41,13 +41,13 @@ function lineItems(priced: Priced) {
     items.push(
       line(
         DIAGNOSTIC_FEE_LABEL,
-        "On-site diagnosis by a mobile mechanic. Credited toward the repair if you approve the repair quote.",
+        "On-site diagnosis by a mobile technician. Credited toward the repair if you approve the repair quote.",
         priced.laborAndDiagCents,
       ),
     );
   }
   items.push(
-    line(DISPATCH_FEE_LABEL, "Finding and dispatching a verified mobile mechanic to you", priced.dispatchFeeCents),
+    line(DISPATCH_FEE_LABEL, "Finding and dispatching a verified mobile technician to you", priced.dispatchFeeCents),
   );
   return items;
 }
@@ -164,5 +164,6 @@ export async function POST(request: Request) {
     return json({ error: safeError(saveError.message) }, 500);
   }
 
-  return json({ url: session.url });
+  // requestId lets the booking screen attach the driver's issue photo before opening Stripe.
+  return json({ url: session.url, requestId });
 }

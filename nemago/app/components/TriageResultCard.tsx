@@ -81,11 +81,11 @@ export function TriageResultCard({
       <p className="match-demo-note">{note}</p>
 
       <button type="button" className="btn btn-primary" onClick={onBook}>
-        Book Certified Mechanic · {formatCents(SERVICE_PRICE_CENTS)}
+        Book Certified Technician · {formatCents(SERVICE_PRICE_CENTS)}
       </button>
       <p className="muted small triage-price-note">
         {formatCents(DIAGNOSTIC_FEE_CENTS)} diagnosis fee + {formatCents(DISPATCH_FEE_CENTS)} dispatch fee, locked
-        before you pay. Full refund if you cancel before the mechanic arrives.
+        before you pay. Full refund if you cancel before the technician arrives.
       </p>
     </div>
   );

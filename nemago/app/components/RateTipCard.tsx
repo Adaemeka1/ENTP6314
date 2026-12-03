@@ -36,7 +36,7 @@ export function RateTipCard({
   mechanicName: string | null;
   checkout?: string;
 }) {
-  const name = mechanicName ?? "your mechanic";
+  const name = mechanicName ?? "your technician";
 
   // undefined = still loading, null = no review yet.
   const [review, setReview] = useState<SavedReview | null | undefined>(undefined);
@@ -154,7 +154,7 @@ export function RateTipCard({
           <div className="notice notice-error">Your tip payment wasn&rsquo;t completed.</div>
         )}
         {message && <div className="notice notice-error">{message}</div>}
-        {review.tip_status === "none" && <p className="muted">Your feedback helps keep NemaGo mechanics great.</p>}
+        {review.tip_status === "none" && <p className="muted">Your feedback helps keep NemaGo technicians great.</p>}
         {review.tip_status === "pending" && (
           <>
             <p className="muted">
@@ -185,7 +185,7 @@ export function RateTipCard({
     <form className="card rate-card" onSubmit={submit} aria-labelledby="rate-title">
       <span className="badge badge-success">Job completed</span>
       <h2 id="rate-title" className="pay-title">
-        Rate &amp; Tip Your Mechanic
+        Rate &amp; Tip Your Technician
       </h2>
       <p className="muted">How did {name} do?</p>
 

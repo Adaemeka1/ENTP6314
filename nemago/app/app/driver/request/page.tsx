@@ -4,7 +4,7 @@ import { AppShell } from "@/components/AppShell";
 import { DriverDispatch } from "@/components/DriverDispatch";
 import { requireProfile } from "@/lib/profile";
 
-export const metadata = { title: "Request a mechanic · NemaGo" };
+export const metadata = { title: "Request a technician · NemaGo" };
 
 export default async function DriverRequest({
   searchParams,
@@ -20,14 +20,14 @@ export default async function DriverRequest({
       <Link href="/driver" className="back-link">
         ← Back
       </Link>
-      <h1>Book a mechanic</h1>
+      <h1>Book a technician</h1>
       <p className="muted">
-        Take a breath, you&rsquo;re in good hands. A verified mechanic can come to you, at a price that&rsquo;s
+        Take a breath, you&rsquo;re in good hands. A verified technician can come to you, at a price that&rsquo;s
         locked before you pay.
       </p>
       <ul className="trust-row" style={{ justifyContent: "flex-start", margin: "0 0 12px" }}>
         <li>
-          <span className="badge badge-success">Verified mechanics</span>
+          <span className="badge badge-success">Verified technicians</span>
         </li>
         <li>
           <span className="badge badge-success">Price locked</span>

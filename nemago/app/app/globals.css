@@ -1913,3 +1913,250 @@ input[type="date"]:focus-visible {
 .photo-option .demo-photo figcaption .badge {
   display: none;
 }
+
+/* ---- Driver's issue photo (technician view) and its consent box ---- */
+.issue-photo {
+  display: grid;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.issue-photo-thumb {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  padding: 0;
+  overflow: hidden;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--white);
+  cursor: zoom-in;
+}
+
+.issue-photo-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 220px;
+  object-fit: cover;
+}
+
+.issue-photo-hint {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 16px;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.92);
+}
+
+.lightbox img {
+  max-width: 100%;
+  max-height: 78vh;
+  border-radius: 12px;
+  background: var(--white);
+}
+
+.lightbox-close {
+  width: auto;
+  min-width: 160px;
+}
+
+.consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--action-soft);
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.consent-row input[type="checkbox"] {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  margin: 2px 0 0;
+  accent-color: var(--navy);
+}
+
+/* ---- Parts order progress and pickup PIN ---- */
+.parts-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 12px 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.parts-step {
+  padding: 8px 6px;
+  border: 2px solid var(--border);
+  border-radius: 10px;
+  background: var(--card);
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.parts-step-now {
+  border-color: var(--action);
+  background: var(--action-soft);
+  color: var(--action-ink);
+}
+
+.parts-step-done {
+  border-color: var(--emerald-line);
+  background: var(--emerald-soft);
+  color: var(--emerald-ink);
+}
+
+.pickup-pin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--navy);
+  color: var(--white);
+}
+
+.pickup-pin-label {
+  font-weight: 700;
+}
+
+.pickup-pin-code {
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.id-reminder {
+  padding: 10px 12px;
+  border: 2px solid var(--action);
+  border-radius: 12px;
+  background: var(--action-soft);
+  color: var(--action-ink);
+  font-size: 0.95rem;
+}
+
+/* ---- On-site safety check ---- */
+.safety-check {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 2px solid var(--navy);
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.safety-check legend {
+  padding: 0 6px;
+  color: var(--navy);
+  font-weight: 800;
+}
+
+.safety-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 54px;
+  cursor: pointer;
+}
+
+.safety-row input[type="checkbox"] {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  accent-color: var(--navy);
+}
+
+.safety-check .badge {
+  justify-self: start;
+}
+
+/* ---- Digital receipt and warranty ---- */
+.receipt {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+  padding: 16px;
+  border: 2px solid var(--navy);
+  border-radius: var(--radius);
+  background: var(--white);
+}
+
+.receipt-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.receipt-title {
+  margin: 6px 0 2px;
+  color: var(--navy);
+}
+
+.receipt-sub {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 2px solid var(--border);
+  color: var(--navy);
+}
+
+.receipt-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.receipt-credit {
+  color: var(--action-ink);
+}
+
+.receipt-total {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 2px solid var(--navy);
+  font-size: 1.15rem;
+}
+
+.badge-warranty {
+  background: var(--navy);
+  color: var(--white);
+}
+
+.receipt-line strong {
+  flex: none;
+  white-space: nowrap;
+}

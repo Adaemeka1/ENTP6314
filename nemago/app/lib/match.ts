@@ -217,7 +217,7 @@ export function scoreMechanic(
   const etaMinutes = etaIsLive ? (options.committedEtaMinutes as number) : demo.etaMinutes;
   const proximity = clamp01(1 - (etaMinutes - 5) / 40);
   const proximityDetail = etaIsLive
-    ? `${etaMinutes} min away (the mechanic's own ETA)`
+    ? `${etaMinutes} min away (the technician's own ETA)`
     : `${etaMinutes} min away, about ${demo.distanceMiles} mi (estimate)`;
 
   // 2. ASE skill match for this kind of problem (real data).

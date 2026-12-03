@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { CheckoutSummary, linesFromPriced } from "@/components/booking/CheckoutSummary";
 import { PartsTrustBadge } from "@/components/booking/PartsTrustBadge";
+import { WarrantyNotice } from "@/components/booking/WarrantyNotice";
 import { EMPTY_CAR, VehicleFields, type CarForm } from "@/components/booking/VehicleFields";
-import { PhotoDropZone } from "@/components/PhotoDropZone";
+import { IssuePhotoField, useIssuePhoto } from "@/components/booking/IssuePhotoField";
 import { validateBookingRequest } from "@/lib/booking";
 import { friendlyError, postJson } from "@/lib/dispatch";
 import { formatCents } from "@/lib/fees";
@@ -32,7 +33,7 @@ export function DiagnosisBooking({
   });
   const [description, setDescription] = useState("");
   const [triage, setTriage] = useState<TriageHandoff["triage"] | null>(null);
-  const [hasPhoto, setHasPhoto] = useState(false);
+  const photo = useIssuePhoto();
   const [area, setArea] = useState("");
   const [address, setAddress] = useState("");
   const [busy, setBusy] = useState(false);
@@ -57,6 +58,23 @@ export function DiagnosisBooking({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fromTriage]);
 
+  // Opens Stripe's payment page. If the driver added a photo, it is uploaded first (the booking
+  // is already saved, so the photo can be tied to it). If the upload fails they can retry or
+  // remove the photo, and the saved booking is reused (they are never booked twice).
+  async function finish(requestId: string, url: string) {
+    if (photo.file && requestId) {
+      const result = await photo.upload(requestId);
+      if (!result.ok) {
+        photo.pending.current = { requestId, url };
+        setError(result.message + " Tap the button to try again, or remove the photo to continue without it.");
+        setBusy(false);
+        return;
+      }
+    }
+    photo.pending.current = null;
+    window.location.assign(url);
+  }
+
   async function pay(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -73,11 +91,11 @@ export function DiagnosisBooking({
     };
     const check = validateBookingRequest(body);
     if (!check.ok) {
-      setError(
-        hasPhoto && description.trim().length < 3
-          ? "Add a few words about the problem too. Photos aren't sent yet."
-          : check.error,
-      );
+      setError(photo.file && description.trim().length < 3 ? "Add a few words about the problem too." : check.error);
+      return;
+    }
+    if (photo.problem) {
+      setError(photo.problem);
       return;
     }
     setBusy(true);
@@ -86,9 +104,13 @@ export function DiagnosisBooking({
     } catch {
       // Nothing to clear.
     }
+    if (photo.pending.current) {
+      await finish(photo.pending.current.requestId, photo.pending.current.url);
+      return;
+    }
     const { ok, data } = await postJson("/api/checkout", body);
     if (ok && typeof data.url === "string") {
-      window.location.assign(data.url);
+      await finish(typeof data.requestId === "string" ? data.requestId : "", data.url);
       return;
     }
     setError(typeof data.message === "string" ? data.message : friendlyError(data.error));
@@ -123,7 +145,7 @@ export function DiagnosisBooking({
           <div className="triage-note">
             <p className="small">
               <strong>From your triage:</strong> {triage.likelyCause} ({triage.confidence} confidence). This is a
-              demo triage, and the mechanic will confirm the real cause.
+              demo triage, and the technician will confirm the real cause.
             </p>
             <button type="button" className="btn btn-google" onClick={() => setTriage(null)}>
               Remove triage note
@@ -142,13 +164,12 @@ export function DiagnosisBooking({
           />
         </label>
         <p className="muted small">{description.length} / 300</p>
-        <p className="muted small">A photo helps (optional).</p>
-        <PhotoDropZone onChange={setHasPhoto} />
+        <IssuePhotoField state={photo} />
       </section>
 
       <section className="card booking-step">
         <h2 className="step-title">
-          <span className="step-number">3</span> Where should the mechanic come?
+          <span className="step-number">3</span> Where should the technician come?
         </h2>
         <div className="form">
           <label>
@@ -161,7 +182,7 @@ export function DiagnosisBooking({
               maxLength={80}
               required
             />
-            <small className="muted">Mechanics see this before they accept.</small>
+            <small className="muted">Technicians see this before they accept.</small>
           </label>
           <label>
             Where is your car?
@@ -173,7 +194,7 @@ export function DiagnosisBooking({
               maxLength={200}
               required
             />
-            <small className="muted">Only the mechanic who accepts your job will see this.</small>
+            <small className="muted">Only the technician who accepts your job will see this.</small>
           </label>
         </div>
       </section>
@@ -184,10 +205,11 @@ export function DiagnosisBooking({
         </h2>
         <CheckoutSummary lines={linesFromPriced(PRICED)} totalCents={PRICED.totalCents} />
         <p className="diagnosis-note">
-          Your mechanic gets 90% of the diagnosis fee upon arrival. If you approve the repair quote afterward,
+          Your technician gets 90% of the diagnosis fee upon arrival. If you approve the repair quote afterward,
           your $80 diagnosis fee is credited toward the total repair cost.
         </p>
         <PartsTrustBadge />
+        <WarrantyNotice />
         <p className="muted small disclaimer">
           Already know what you need? <Link href="/driver/book/service">See the fixed-price menu</Link>.
         </p>
@@ -195,8 +217,8 @@ export function DiagnosisBooking({
           {busy ? "Taking you to payment…" : "Pay " + formatCents(PRICED.totalCents) + " and book a diagnosis"}
         </button>
         <p className="muted small">
-          Full payment is taken up front on Stripe&rsquo;s secure page, before any mechanic is sent. Full refund if
-          you cancel before your mechanic arrives. Test mode: use card 4242 4242 4242 4242.
+          Full payment is taken up front on Stripe&rsquo;s secure page, before any technician is sent. Full refund if
+          you cancel before your technician arrives. Test mode: use card 4242 4242 4242 4242.
         </p>
       </section>
     </form>

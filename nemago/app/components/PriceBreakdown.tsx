@@ -28,11 +28,11 @@ export function PriceBreakdown() {
         <strong>{formatCents(SERVICE_PRICE_CENTS)}</strong>
       </div>
       <p className="muted small">
-        The {formatCents(DIAGNOSTIC_FEE_CENTS)} diagnostic fee pays the mechanic for diagnosing your car
-        on site (or is credited toward the repair). If you cancel before the mechanic records a
+        The {formatCents(DIAGNOSTIC_FEE_CENTS)} diagnostic fee pays the technician for diagnosing your car
+        on site (or is credited toward the repair). If you cancel before the technician records a
         diagnosis, you get all {formatCents(SERVICE_PRICE_CENTS)} back. After a diagnosis is recorded,
         the {formatCents(DISPATCH_FEE_CENTS)} dispatch fee stays with NemaGo and the{" "}
-        {formatCents(DIAGNOSTIC_FEE_CENTS)} goes to the mechanic.
+        {formatCents(DIAGNOSTIC_FEE_CENTS)} goes to the technician.
       </p>
     </div>
   );

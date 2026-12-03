@@ -3,6 +3,7 @@ import { json, notConfigured } from "@/lib/api";
 import { getStripe } from "@/lib/stripe";
 import { handleRepairPaid } from "@/lib/repairPay";
 import { handleTipPaid } from "@/lib/tip";
+import { purgeClosedIssuePhotos } from "@/lib/photoCleanup";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -47,6 +48,8 @@ export async function POST(request: Request) {
       });
       if (error) throw new Error(error.message);
     }
+    // A job may have just closed (a paid repair, or an unpaid booking that expired): delete its photo.
+    await purgeClosedIssuePhotos(admin);
     // Any other event type is not ours to handle. Say "got it" so Stripe stops sending it.
     return json({ received: true });
   } catch (error) {

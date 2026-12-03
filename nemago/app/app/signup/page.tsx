@@ -32,7 +32,7 @@ export default async function SignupPage({
     <AuthCard title="Create your account" subtitle="It takes about a minute.">
       {error && <Notice kind="error">{error}</Notice>}
 
-      {/* Google users pick driver or mechanic right after signing in. */}
+      {/* Google users pick driver or technician right after signing in. */}
       <GoogleButton label="Sign up with Google" />
       <Divider />
 

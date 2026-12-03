@@ -6,7 +6,17 @@ const MAX_BYTES = 10 * 1024 * 1024;
 
 // A camera / photo drop zone with a framing guide. The photo is only shown back
 // to the driver on their own screen: it is NOT uploaded, analysed or stored.
-export function PhotoDropZone({ onChange }: { onChange?: (hasPhoto: boolean) => void }) {
+export function PhotoDropZone({
+  onChange,
+  onFile,
+  note,
+}: {
+  onChange?: (hasPhoto: boolean) => void;
+  // The chosen picture itself (or null when removed), for screens that upload it.
+  onFile?: (file: File | null) => void;
+  // Replaces the default "stays on your device" note when the screen does upload the photo.
+  note?: React.ReactNode;
+}) {
   const [url, setUrl] = useState<string | null>(null);
   const [over, setOver] = useState(false);
   const [error, setError] = useState("");
@@ -32,6 +42,7 @@ export function PhotoDropZone({ onChange }: { onChange?: (hasPhoto: boolean) => 
     setError("");
     setUrl(URL.createObjectURL(file));
     onChange?.(true);
+    onFile?.(file);
   }
 
   function remove() {
@@ -39,6 +50,7 @@ export function PhotoDropZone({ onChange }: { onChange?: (hasPhoto: boolean) => 
     setError("");
     if (input.current) input.current.value = "";
     onChange?.(false);
+    onFile?.(null);
   }
 
   return (
@@ -101,7 +113,7 @@ export function PhotoDropZone({ onChange }: { onChange?: (hasPhoto: boolean) => 
         </p>
       )}
       <p className="muted small">
-        Optional. Your photo stays on your device: in this demo it isn&rsquo;t uploaded, analysed or stored.
+        {note ?? "Optional. Your photo stays on your device: in this demo it isn’t uploaded, analysed or stored."}
       </p>
     </div>
   );

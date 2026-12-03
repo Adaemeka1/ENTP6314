@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { IssuePhoto } from "@/components/IssuePhoto";
 import { PartsPickupCard } from "@/components/booking/PartsPickupCard";
 import { RepairQuoteForm } from "@/components/repair/RepairQuoteForm";
 import { contactOf, friendlyError, postJson, type DispatchRequest } from "@/lib/dispatch";
@@ -60,6 +61,7 @@ export function DiagnosedJobCard({
     <div className="card job-matched">
       <span className="badge badge-success">Diagnosis recorded</span>
       <p className="diagnosis-text">{r.diagnosis}</p>
+      <IssuePhoto requestId={r.id} />
       <p className="small">
         <strong>Go to:</strong> {contactOf(r)?.address}
       </p>

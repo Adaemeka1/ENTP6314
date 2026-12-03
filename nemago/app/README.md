@@ -42,7 +42,7 @@ This copies them, in the right order, to your clipboard (run it from this folder
 then paste into **SQL Editor -> New query** and click **Run**:
 
 ```bash
-(cd supabase && cat retire-old-dispatch.sql schema.sql drivers-and-mechanics.sql dispatch.sql payments.sql pricing-diagnostic.sql match.sql vehicles.sql booking.sql reviews.sql repair.sql; echo "notify pgrst, 'reload schema';") | pbcopy
+(cd supabase && cat retire-old-dispatch.sql schema.sql drivers-and-mechanics.sql dispatch.sql payments.sql pricing-diagnostic.sql match.sql vehicles.sql booking.sql reviews.sql repair.sql issue-photos.sql; echo "notify pgrst, 'reload schema';") | pbcopy
 ```
 
 `retire-old-dispatch.sql` removes an older NemaGo dispatch design if one is in the
@@ -89,6 +89,10 @@ the same thing one file at a time.
    **If you ran an earlier version of `repair.sql`, run this one again:** it adds the
    sample under-hood photo and makes a paid repair complete the job (so the review and tip
    card appears).
+   Then run `supabase/issue-photos.sql` (**required for the driver's issue photo**): it creates the
+   private `issue-photos` Storage bucket, the `job_photos` table, the access rules and the clean-up
+   functions. Run it after `booking.sql`. It is safe to run again. If you skip it, drivers who add a
+   photo get a friendly "couldn't upload" message and technicians see no photo.
 6. Open **Project Settings -> API** and copy the **Project URL** and the
    **anon public** key.
 7. In this folder, copy `.env.example` to `.env.local` and paste them in.

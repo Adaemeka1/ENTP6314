@@ -51,7 +51,7 @@ export async function createRepairCheckout(args: {
     items.push(
       line(
         "Repair Labor",
-        `Mobile mechanic repair labor, after your ${formatCents(DIAGNOSTIC_FEE_CENTS)} diagnostic credit`,
+        `Mobile technician repair labor, after your ${formatCents(DIAGNOSTIC_FEE_CENTS)} diagnostic credit`,
         money.labor_net_cents,
       ),
     );
@@ -141,7 +141,7 @@ export async function payRepairLabor(
 ): Promise<boolean> {
   const group = repairGroup(requestId);
   try {
-    if (payout.amount_cents <= 0) throw new Error("the mechanic's repair share is not positive");
+    if (payout.amount_cents <= 0) throw new Error("the technician's repair share is not positive");
 
     const existing = await stripe.transfers.list({ transfer_group: group, limit: 1 });
     let transferId = existing.data[0]?.id;

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PartsTrustBadge } from "@/components/booking/PartsTrustBadge";
+import { WarrantyNotice } from "@/components/booking/WarrantyNotice";
 import { DemoPhoto } from "@/components/repair/DemoPhoto";
 import { RepairBreakdown } from "@/components/repair/RepairBreakdown";
 import { friendlyError, postJson } from "@/lib/dispatch";
@@ -27,7 +28,7 @@ export function RepairQuoteGate({
 }) {
   const [busy, setBusy] = useState<"" | "approve" | "decline">("");
   const [message, setMessage] = useState("");
-  const name = mechanicName ?? "Your mechanic";
+  const name = mechanicName ?? "Your technician";
 
   async function approve() {
     setBusy("approve");
@@ -92,6 +93,7 @@ export function RepairQuoteGate({
 
       <RepairBreakdown partsCents={quote.parts_cents} laborCents={quote.labor_cents} />
       <PartsTrustBadge />
+      <WarrantyNotice />
 
       <button type="button" className="btn btn-primary" onClick={approve} disabled={busy !== ""}>
         {busy === "approve" ? "Taking you to payment…" : `Approve & Pay Balance · ${formatCents(quote.net_due_cents)}`}
@@ -100,7 +102,7 @@ export function RepairQuoteGate({
         {busy === "decline" ? "Closing…" : "Decline Repair"}
       </button>
       <p className="muted small">
-        If you decline, the job closes and your mechanic keeps their share of the {formatCents(quote.credit_cents)}{" "}
+        If you decline, the job closes and your technician keeps their share of the {formatCents(quote.credit_cents)}{" "}
         diagnosis fee.
       </p>
     </section>
@@ -114,7 +116,7 @@ export function RepairScheduled({ quote, mechanicName }: { quote: RepairQuote; m
       <span className="badge badge-success">Repair approved</span>
       <h3 className="gate-title">Your repair is scheduled</h3>
       <div className="gate-when">
-        <strong>{mechanicName ?? "Your mechanic"} will arrive</strong>
+        <strong>{mechanicName ?? "Your technician"} will arrive</strong>
         <span>{formatRepairWhen(quote.repair_date, quote.window_start)}</span>
       </div>
       <p className="small">
@@ -122,7 +124,7 @@ export function RepairScheduled({ quote, mechanicName }: { quote: RepairQuote; m
       </p>
       <p className="muted small">
         You paid the {formatCents(quote.net_due_cents)} balance. Because the repair is paid for and scheduled, it can no
-        longer be cancelled here. Your mechanic marks it complete when the work is done.
+        longer be cancelled here. Your technician marks it complete when the work is done.
       </p>
     </section>
   );
@@ -133,7 +135,7 @@ export function RepairOutcomeNote({ quote }: { quote: RepairQuote }) {
   if (quote.status === "paid") {
     return (
       <div className="notice notice-success">
-        Repair approved and paid ({formatCents(quote.net_due_cents)}). Your mechanic will arrive{" "}
+        Repair approved and paid ({formatCents(quote.net_due_cents)}). Your technician will arrive{" "}
         {formatRepairWhen(quote.repair_date, quote.window_start)} to fix: {quote.issue_summary}.
       </div>
     );

@@ -19,8 +19,8 @@ export default async function DriverHome({
       <p className="muted">What’s going on with your car?</p>
 
       <Link href="/driver/request" className="card card-link">
-        <strong>Request a mechanic</strong>
-        <p className="muted">Pay securely, send your problem to verified mechanics, and watch for a match.</p>
+        <strong>Request a technician</strong>
+        <p className="muted">Pay securely, send your problem to verified technicians, and watch for a match.</p>
       </Link>
       <Link href="/driver/chat" className="card card-link">
         <strong>Ask the Car Helper</strong>
