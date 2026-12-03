@@ -320,9 +320,29 @@ Money rules:
 - **Digital receipt & warranty** (`components/DigitalReceipt.tsx`, `lib/warranty.ts`,
   `components/booking/WarrantyNotice.tsx`): on the driver's completed job, itemizes the visit, any approved
   repair (parts, labor, the $80.00 diagnostic credit applied, balance), the total, and a "6-Month Labor
-  Warranty" badge (only when work was actually done). The owner's warranty notice appears on both booking
-  screens, the repair approval card and the receipt. Note: the notice mentions customer-supplied parts, but
+  Warranty" badge (only when work was actually done). The owner's warranty notice (6-month labor warranty; no mileage
+  figure) appears on both booking screens, the repair approval card, the receipt, the FAQ and the footer. Note: the notice mentions customer-supplied parts, but
   our parts policy does not allow them; the wording is the owner's, kept as written.
+
+### Public storefront and driver home
+
+- `/` shows the public storefront (`components/site/*`, page `app/page.tsx`) to signed-out visitors; signed-in
+  people are redirected to their own home as before. `/`, `/terms` and `/privacy` are public in
+  `lib/supabase/middleware.ts`. Sticky nav: How It Works, Services & Pricing, FAQ, Sign In, Book a Technician
+  (goes to `/driver/request`, via sign-in). Service-card prices are computed from `lib/services.ts`,
+  `lib/vehicleTier.ts` and `lib/fees.ts`; don't hard-code them. Alternator/starter isn't on the menu, so it
+  shows the diagnosis visit price.
+- Hero photo: a free Unsplash photo hotlinked from `images.unsplash.com` (`lib/siteInfo.ts`).
+- **Placeholders:** operating hours are SAMPLE hours (`SAMPLE_HOURS`, labelled on screen, owner to decide).
+  `/terms` and `/privacy` are labelled drafts, not legal advice. Nothing enforces the DFW service area yet.
+- **Keep claims honest:** the live map and repair-quote photos are simulated and the page says so; star
+  ratings shown while matching are 5.0 sample values and the FAQ says so.
+- **Driver home** has only two cards: "Request a technician" (featured) and "My vehicles". The Car Helper chat
+  and "Report a car problem" triage screens (and `/api/triage`) were **removed at the owner's request**
+  (2026-12-03); old links redirect to `/driver` (`next.config.ts`). The F1 triage description below is history;
+  `lib/triage.ts` remains only for the unused booking handoff.
+- The issue photo field also has a "Use Sample Car Issue Photo" button (`lib/samplePhoto.ts`, drawn in the
+  browser, stamped SAMPLE); it goes through the same consent and private upload.
 
 ## Design system
 

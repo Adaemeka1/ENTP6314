@@ -10,12 +10,15 @@ export function PhotoDropZone({
   onChange,
   onFile,
   note,
+  sample,
 }: {
   onChange?: (hasPhoto: boolean) => void;
   // The chosen picture itself (or null when removed), for screens that upload it.
   onFile?: (file: File | null) => void;
   // Replaces the default "stays on your device" note when the screen does upload the photo.
   note?: React.ReactNode;
+  // A ready-made picture to use as if the driver had picked it (the sample photo button).
+  sample?: File | null;
 }) {
   const [url, setUrl] = useState<string | null>(null);
   const [over, setOver] = useState(false);
@@ -44,6 +47,12 @@ export function PhotoDropZone({
     onChange?.(true);
     onFile?.(file);
   }
+
+  useEffect(() => {
+    if (sample) take(sample);
+    // Only react to a new sample picture.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sample]);
 
   function remove() {
     setUrl(null);

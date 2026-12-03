@@ -68,7 +68,7 @@ export function validateBookingRequest(body: Record<string, unknown>, today: Dat
   if (!id.ok) return id;
 
   const area = text(body.area, 2, 80);
-  if (!area) return { ok: false, error: "Enter your general area, for example Downtown Austin." };
+  if (!area) return { ok: false, error: "Enter your general area, for example Downtown Plano." };
   const address = text(body.address, 3, 200);
   if (!address) return { ok: false, error: "Enter the street address or nearest cross streets." };
 

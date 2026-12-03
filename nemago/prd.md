@@ -64,6 +64,10 @@ and cannot change their own verified status.
 
 ### F1. Symptom intake and triage
 
+> **Update 2026-12-03 (owner's request):** the "Report a car problem" triage screen and the Car Helper chat
+> were removed from the app so the driver home focuses on connecting drivers with technicians. The description
+> below records what F1 intended and what the demo did; it is not currently in the app.
+
 The driver adds their vehicle (VIN scan or year/make/model/engine, plus current
 mileage), then describes the problem through any combination of:
 

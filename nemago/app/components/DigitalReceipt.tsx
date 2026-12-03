@@ -8,7 +8,7 @@ import type { RepairQuote } from "@/lib/useRepairQuote";
 
 // The driver's Digital Receipt & Warranty Summary, shown once a job is completed: what they
 // paid at booking, the approved repair (parts, labor and the $80.00 diagnostic credit applied),
-// the total, and the workmanship warranty. All amounts come from what the database stored.
+// the total, and the labor warranty. All amounts come from what the database stored.
 export function DigitalReceipt({ request, quote }: { request: DispatchRequest; quote: RepairQuote | null }) {
   const tx = transactionOf(request);
   if (!tx || request.price_cents === null) return null;
@@ -16,7 +16,7 @@ export function DigitalReceipt({ request, quote }: { request: DispatchRequest; q
   const repaired = quote?.status === "paid" || quote?.status === "completed" ? quote : null;
   const visit = linesFromTransaction(tx, request.booking_type);
   const totalCents = request.price_cents + (repaired ? repaired.net_due_cents : 0);
-  // The workmanship warranty covers work that was done: a fixed-price service or an approved repair.
+  // The labor warranty covers work that was done: a fixed-price service or an approved repair.
   const warrantyApplies = request.booking_type === "fixed_price" || repaired !== null;
   const vehicle = vehicleLabel(request);
 
@@ -80,7 +80,7 @@ export function DigitalReceipt({ request, quote }: { request: DispatchRequest; q
 
       {!warrantyApplies && (
         <p className="muted small">
-          No repair was done on this visit, so no workmanship warranty applies. If you approve a repair later, it
+          No repair was done on this visit, so no labor warranty applies. If you approve a repair later, it
           will carry the warranty below.
         </p>
       )}

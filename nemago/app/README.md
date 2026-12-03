@@ -1,35 +1,35 @@
 # NemaGo app (MVP)
 
 The real NemaGo app: Next.js + Supabase. It has sign-in (email + password, or
-Google), driver and mechanic database tables, a pretend payment screen, and a
-Car Helper chat. The old clickable demo is `../index.html` and is separate.
+Google), driver and technician (database name: mechanic) tables, and Stripe test-mode
+payments. The old clickable demo is `../index.html` and is separate.
 
 ## What's here
 
 | Page | What it does |
 |---|---|
+| `/` | Public storefront for signed-out visitors (signed-in people go to their home screen) |
+| `/terms`, `/privacy` | Draft legal placeholders |
 | `/login` | Sign in with Google or email + password |
 | `/signup` | Create an account, choose driver or mechanic |
 | `/forgot-password`, `/reset-password` | Reset a forgotten password by email |
 | `/choose-role` | Google users pick driver or mechanic after their first sign-in |
-| `/driver` | Driver home (placeholder until F1) |
-| `/driver/chat` | Car Helper: type what's wrong, get a plain-English answer |
+| `/driver` | Driver home: "Request a technician" and "My vehicles" |
 | `/mechanic` | "Verification pending" until staff approve the mechanic (F7) |
 | `/driver/vehicles` | Driver saves cars (year, make, model, mileage), updates mileage, removes a car |
-| `/driver/triage` | "Report a car problem": photo drop zone, warning lights, symptoms, description, then a demo triage result and a button that books a mechanic |
 | `/driver/request` | Driver confirms a dispatch and pays through Stripe Checkout, then watches the request update live |
 | `/mechanic/jobs` | Verified mechanics see new PAID requests live, accept one (first to accept wins), and mark it complete to get paid |
 | `/mechanic/payouts` | "Set Up Payouts": Stripe Express onboarding so a mechanic can be paid |
 | `/mechanic/billing` | Pretend payment of the monthly platform subscription |
 
-The Car Helper and the mechanic subscription screen are demos. The Car Helper
-matches key words (`lib/diagnose.ts`) and is not a real AI. Driver payments and
+The technician subscription screen is a demo. Driver payments and
 mechanic payouts are real **Stripe test-mode** payments (Stripe Connect). The
 prices and the service-fee percentage live in `lib/fees.ts` and are placeholders.
 The Stripe and Supabase secret keys, the webhook and the API routes are listed in
 `../CLAUDE.md`.
 
-Anyone who isn't signed in gets sent to `/login` (see `middleware.ts`).
+Anyone who isn't signed in gets sent to `/login`, except on the public pages (`/`, `/terms`,
+`/privacy` and the sign-in pages; see `lib/supabase/middleware.ts`).
 
 ## One-time setup
 

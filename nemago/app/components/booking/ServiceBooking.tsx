@@ -157,7 +157,7 @@ export function ServiceBooking({ vehicles }: { vehicles: Vehicle[] }) {
                 type="text"
                 value={area}
                 onChange={(e) => setArea(e.target.value)}
-                placeholder="For example: Downtown Austin"
+                placeholder="For example: Downtown Plano"
                 maxLength={80}
                 required
               />

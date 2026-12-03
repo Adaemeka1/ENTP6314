@@ -20,10 +20,6 @@ export function BookingChooser() {
           Check engine light, strange noises, or car won&rsquo;t start. Book an on-site diagnosis.
         </p>
       </Link>
-      <p className="muted small chooser-hint">
-        Not sure which to pick? <Link href="/driver/triage">Describe the problem first</Link> and get a quick
-        triage.
-      </p>
     </section>
   );
 }
