@@ -133,3 +133,15 @@ export function formatRepairWhen(dateIso: string, windowStart: string) {
   const window = REPAIR_WINDOWS.find((w) => w.start === windowStart.slice(0, 5));
   return window ? `${day} · ${window.label}` : day;
 }
+
+// Why a technician closed an approved repair (mirrors the list in repair-cancel.sql).
+export const CANCEL_REASONS = [
+  { id: "owner_canceled", label: "Car owner canceled" },
+  { id: "part_unavailable", label: "Part unavailable" },
+  { id: "needs_shop_lift", label: "Needs shop lift" },
+  { id: "other", label: "Other reason" },
+];
+
+export function cancelReasonLabel(id: string | null | undefined) {
+  return CANCEL_REASONS.find((r) => r.id === id)?.label ?? "Other reason";
+}

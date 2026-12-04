@@ -42,7 +42,7 @@ This copies them, in the right order, to your clipboard (run it from this folder
 then paste into **SQL Editor -> New query** and click **Run**:
 
 ```bash
-(cd supabase && cat retire-old-dispatch.sql schema.sql drivers-and-mechanics.sql dispatch.sql payments.sql pricing-diagnostic.sql match.sql vehicles.sql booking.sql reviews.sql repair.sql issue-photos.sql; echo "notify pgrst, 'reload schema';") | pbcopy
+(cd supabase && cat retire-old-dispatch.sql schema.sql drivers-and-mechanics.sql dispatch.sql payments.sql pricing-diagnostic.sql match.sql vehicles.sql booking.sql reviews.sql repair.sql repair-cancel.sql issue-photos.sql; echo "notify pgrst, 'reload schema';") | pbcopy
 ```
 
 `retire-old-dispatch.sql` removes an older NemaGo dispatch design if one is in the
@@ -89,6 +89,9 @@ the same thing one file at a time.
    "Send Repair Quote" form and the driver's approval card simply don't show.
    **If you ran an earlier version of `repair.sql`, run this one again:** the driver now
    approves the quote first (no charge) and pays the balance after the repair is finished.
+   Then run `supabase/repair-cancel.sql` (**required for "Can't Complete / Cancel Repair"**): it lets
+   the assigned technician close an approved repair with a reason. Run it after `repair.sql`. It is safe
+   to run again.
    Then run `supabase/issue-photos.sql` (**required for the driver's issue photo**): it creates the
    private `issue-photos` Storage bucket, the `job_photos` table, the access rules and the clean-up
    functions. Run it after `booking.sql`. It is safe to run again. If you skip it, drivers who add a

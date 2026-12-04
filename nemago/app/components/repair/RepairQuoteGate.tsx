@@ -7,7 +7,7 @@ import { DemoPhoto } from "@/components/repair/DemoPhoto";
 import { RepairBreakdown } from "@/components/repair/RepairBreakdown";
 import { friendlyError, postJson } from "@/lib/dispatch";
 import { formatCents } from "@/lib/fees";
-import { formatRepairWhen } from "@/lib/repair";
+import { cancelReasonLabel, formatRepairWhen } from "@/lib/repair";
 import { createClient } from "@/lib/supabase/client";
 import type { RepairQuote } from "@/lib/useRepairQuote";
 
@@ -32,7 +32,7 @@ export function RepairQuoteGate({
   async function approve() {
     if (
       !window.confirm(
-        `Approve this repair quote? Nothing is charged now. You pay ${formatCents(quote.net_due_cents)} in the app after the repair is finished. Once approved, it can't be cancelled here.`,
+        `Approve this repair quote? Nothing is charged now. You pay ${formatCents(quote.net_due_cents)} in the app after the repair is finished. Once approved, only your technician can cancel it.`,
       )
     ) {
       return;
@@ -93,6 +93,7 @@ export function RepairQuoteGate({
       <button type="button" className="btn btn-primary" onClick={approve} disabled={busy !== ""}>
         {busy === "approve" ? "Approving…" : "Approve Repair Quote"}
       </button>
+      <p className="muted small">Nothing is charged today. You pay in the app only after the repair is finished.</p>
       <button type="button" className="btn btn-google" onClick={decline} disabled={busy !== ""}>
         {busy === "decline" ? "Closing…" : "Decline Repair"}
       </button>
@@ -188,6 +189,14 @@ export function RepairProgress({
 
 // What happened to the quote, shown after the job is closed.
 export function RepairOutcomeNote({ quote }: { quote: RepairQuote }) {
+  if (quote.status === "cancelled") {
+    return (
+      <div className="notice notice-success">
+        Your technician closed the repair ({quote.issue_summary}). Reason: {cancelReasonLabel(quote.cancel_reason)}. You
+        weren&rsquo;t charged for the repair, your visit payment is not refunded, and you can book again.
+      </div>
+    );
+  }
   if (quote.status === "paid") {
     return (
       <div className="notice notice-success">

@@ -202,9 +202,14 @@ Money rules:
   Repair** (before approval only) closes the job (`completed`; the mechanic keeps the 90% of the $80 paid
   on arrival; the $80 is not refunded). While `in_progress` the existing cancel and complete functions
   refuse the job, so the final payment can't be skipped from the app.
-- **No card hold:** nothing is authorised at approval, so a driver could leave without paying. There is
-  also no in-app way to close an approved repair that never happens; staff must do it in SQL. Both are
-  open items (see the PRD).
+- **No card hold:** nothing is authorised or saved at approval, so a driver could leave without paying
+  (open item, see the PRD). On-screen text must not say a card is on file or held; the line under
+  "Approve Repair Quote" says nothing is charged today.
+- **Can't Complete / Cancel Repair** (run `app/supabase/repair-cancel.sql` after `repair.sql`): while the
+  quote is `approved`, the assigned technician can close it with a reason (car owner canceled, part
+  unavailable, needs shop lift, other) via RPC `cancel_repair`: quote and job become `cancelled`, the parts
+  order is cancelled, nothing is charged for the repair, the visit payment is not refunded, and the car
+  owner can book again. Not offered once the repair is marked complete (`balance_due`).
 - **Legacy:** quote status `paid` only exists on repairs paid up front under the earlier flow; the
   mechanic finishes those with "Mark repair complete" on the completed card (`/api/repair/complete`,
   which also retries a failed repair payout).

@@ -19,12 +19,11 @@ export type RepairQuote = {
   window_end: string;
   // approved: repair may start; balance_due: repair finished, waiting for payment.
   // paid: only repairs paid up front under the earlier flow.
-  status: "sent" | "approved" | "balance_due" | "paid" | "completed" | "declined" | "withdrawn";
+  // cancelled: the technician couldn't do an approved repair (repair-cancel.sql).
+  status: "sent" | "approved" | "balance_due" | "paid" | "completed" | "declined" | "withdrawn" | "cancelled";
+  cancel_reason?: string | null;
   payout_status: "none" | "pending" | "paid_out" | "failed";
 };
-
-const COLUMNS =
-  "request_id, issue_summary, repair_description, photo_id, parts_cents, labor_cents, credit_cents, net_due_cents, mechanic_payout_cents, nemago_labor_cut_cents, repair_date, window_start, window_end, status, payout_status";
 
 // Looks up the repair quote for a job and keeps it fresh. This reads its own table,
 // so if repair.sql hasn't been run yet the quote is simply "none" and the rest of
@@ -38,7 +37,7 @@ export function useRepairQuote(requestId: string | null, poll = true) {
     if (!requestId) return;
     const { data, error } = await createClient()
       .from("repair_quotes")
-      .select(COLUMNS)
+      .select("*")
       .eq("request_id", requestId)
       .maybeSingle();
     setUnavailable(!!error);

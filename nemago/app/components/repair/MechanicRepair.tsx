@@ -7,7 +7,7 @@ import { RepairQuoteForm } from "@/components/repair/RepairQuoteForm";
 import { contactOf, friendlyError, postJson, type DispatchRequest } from "@/lib/dispatch";
 import { formatCents } from "@/lib/fees";
 import { MECHANIC_PERCENT, mechanicPayoutCents } from "@/lib/pricing";
-import { formatRepairWhen } from "@/lib/repair";
+import { CANCEL_REASONS, cancelReasonLabel, formatRepairWhen } from "@/lib/repair";
 import { createClient } from "@/lib/supabase/client";
 import { useRepairQuote, type RepairQuote } from "@/lib/useRepairQuote";
 
@@ -99,6 +99,26 @@ export function RepairInProgressCard({
   const { quote, reload } = useRepairQuote(r.id);
   const [finishing, setFinishing] = useState(false);
   const owner = contactOf(r)?.driver_first_name ?? "The car owner";
+  const [reason, setReason] = useState("");
+  const [cancelling, setCancelling] = useState(false);
+
+  async function cancelRepair() {
+    if (
+      !window.confirm(
+        `Close this repair (${cancelReasonLabel(reason)})? The car owner is not charged for the repair, you get no repair payment, and this can't be undone.`,
+      )
+    ) {
+      return;
+    }
+    setCancelling(true);
+    onMessage("");
+    const { error } = await createClient().rpc("cancel_repair", { p_request_id: r.id, p_reason: reason });
+    if (error) onMessage(friendlyError(error.message));
+    // The job closed, so delete the car owner's issue photo right away.
+    else void postJson("/api/photo/purge", {});
+    await Promise.all([reload(), onReload()]);
+    setCancelling(false);
+  }
 
   async function finishRepair(amount: string) {
     if (!window.confirm(`Tap OK only when the repair is finished. The car owner is then asked to pay ${amount}.`)) {
@@ -158,10 +178,31 @@ export function RepairInProgressCard({
             type="button"
             className="btn btn-primary"
             onClick={() => finishRepair(formatCents(quote.net_due_cents))}
-            disabled={finishing}
+            disabled={finishing || cancelling}
           >
             {finishing ? "Saving…" : "Mark Repair Complete"}
           </button>
+          <div className="form repair-cancel">
+            <label>
+              Can&rsquo;t do this repair? Choose a reason
+              <select value={reason} onChange={(e) => setReason(e.target.value)}>
+                <option value="">Choose…</option>
+                {CANCEL_REASONS.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              className="btn btn-google"
+              onClick={cancelRepair}
+              disabled={!reason || finishing || cancelling}
+            >
+              {cancelling ? "Closing…" : "Can't Complete / Cancel Repair"}
+            </button>
+          </div>
         </>
       )}
     </div>
@@ -185,6 +226,33 @@ function QuoteSentSummary({ quote }: { quote: RepairQuote }) {
         after you finish.
       </p>
     </div>
+  );
+}
+
+// The top of a cancelled job's card: either the car owner cancelled the visit, or the
+// technician closed an approved repair.
+export function CancelledJobHeader({ requestId }: { requestId: string }) {
+  const { quote, loaded } = useRepairQuote(requestId, false);
+  if (!loaded) return <span className="badge">Cancelled</span>;
+  if (quote?.status === "cancelled") {
+    return (
+      <>
+        <span className="badge">Repair cancelled</span>
+        <p className="muted small">
+          You closed this repair. Reason: {cancelReasonLabel(quote.cancel_reason)}. No repair payment is due; you keep your{" "}
+          {MECHANIC_PERCENT}% of the visit.
+        </p>
+      </>
+    );
+  }
+  return (
+    <>
+      <span className="badge">Cancelled by the car owner after you arrived</span>
+      <p className="muted small">
+        The car owner cancelled after you arrived, so the payment is not refunded and you&rsquo;re still paid your{" "}
+        {MECHANIC_PERCENT}%.
+      </p>
+    </>
   );
 }
 

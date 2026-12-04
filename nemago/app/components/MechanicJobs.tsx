@@ -8,7 +8,12 @@ import { IssuePhoto } from "@/components/IssuePhoto";
 import { LiveStatus } from "@/components/LiveStatus";
 import { MatchBreakdown } from "@/components/MatchBreakdown";
 import { SafetyCheck } from "@/components/SafetyCheck";
-import { DiagnosedJobCard, RepairInProgressCard, RepairPayoutNote } from "@/components/repair/MechanicRepair";
+import {
+  CancelledJobHeader,
+  DiagnosedJobCard,
+  RepairInProgressCard,
+  RepairPayoutNote,
+} from "@/components/repair/MechanicRepair";
 import { createClient } from "@/lib/supabase/client";
 import {
   ETA_CHOICES,
@@ -388,14 +393,10 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
           const cancelled = r.status === "cancelled";
           return (
             <div key={r.id} className="card">
-              <span className={cancelled ? "badge" : "badge badge-success"}>
-                {cancelled ? "Cancelled by the car owner after you arrived" : "Completed"}
-              </span>
-              {cancelled && (
-                <p className="muted small">
-                  The car owner cancelled after you arrived, so the payment is not refunded and you&rsquo;re still
-                  paid your {MECHANIC_PERCENT}%.
-                </p>
+              {cancelled ? (
+                <CancelledJobHeader requestId={r.id} />
+              ) : (
+                <span className="badge badge-success">Completed</span>
               )}
               {r.payout_status === "paid_out" && (
                 <p className="small">

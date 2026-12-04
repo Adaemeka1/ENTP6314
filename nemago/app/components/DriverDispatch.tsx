@@ -47,8 +47,16 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
   // The repair quote (Secondary Approval Gate): from the diagnosis until the balance is paid,
   // and for the note about how a finished job ended.
   const inRepair = active?.status === "diagnosed" || active?.status === "in_progress";
-  const quoteFor = inRepair ? active.id : last?.status === "completed" ? last.id : null;
-  const { quote, reload: reloadQuote } = useRepairQuote(quoteFor);
+  const closedAfterDiagnosis =
+    last?.status === "completed" || (last?.status === "cancelled" && Boolean(last.diagnosis));
+  const quoteFor = inRepair ? active.id : closedAfterDiagnosis && last ? last.id : null;
+  const { quote, reload: reloadQuote, loaded: quoteLoaded } = useRepairQuote(quoteFor);
+  // A cancelled job may be a repair the technician closed: wait for the quote before saying why.
+  const repairClosed = last?.status === "cancelled" && quote?.status === "cancelled";
+  const checkingRepair =
+    last?.status === "cancelled" &&
+    Boolean(last.diagnosis) &&
+    (!quoteLoaded || quote?.status === "approved");
 
   // Re-read the quote as soon as the job changes (for example when the payment lands),
   // so the receipt doesn't wait for the next check.
@@ -154,7 +162,8 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
                 </button>
               </div>
             )}
-          {last?.status === "cancelled" && last.refund_status === "none" && last.arrived_at && (
+          {repairClosed && quote && <RepairOutcomeNote quote={quote} />}
+          {last?.status === "cancelled" && last.refund_status === "none" && last.arrived_at && !repairClosed && !checkingRepair && (
             <div className="notice notice-success">
               Your last request was cancelled after your technician arrived, so it wasn&rsquo;t refunded.
             </div>
@@ -321,7 +330,7 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
           <ReceiptDetails request={active} />
           <p className="muted small">
             {active.status === "in_progress"
-              ? "Your visit payment is not refundable. An approved repair can’t be cancelled here."
+              ? "Your visit payment is not refundable. If the repair needs to be cancelled, ask your technician."
               : "Your technician is on site, so this payment is no longer refundable, whether the job is completed or cancelled."}
           </p>
           {active.status !== "in_progress" && (

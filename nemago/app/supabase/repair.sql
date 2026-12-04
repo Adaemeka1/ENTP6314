@@ -71,7 +71,7 @@ create table if not exists public.repair_quotes (
   window_start time not null check (window_start in ('08:00', '10:00', '12:00', '14:00', '16:00')),
   window_end time not null,
   status text not null default 'sent'
-    check (status in ('sent', 'approved', 'balance_due', 'paid', 'completed', 'declined', 'withdrawn')),
+    check (status in ('sent', 'approved', 'balance_due', 'paid', 'completed', 'declined', 'withdrawn', 'cancelled')),
   payout_status text not null default 'none'
     check (payout_status in ('none', 'pending', 'paid_out', 'failed')),
   created_at timestamptz not null default now(),
@@ -90,7 +90,7 @@ alter table public.repair_quotes add constraint repair_quotes_photo_id_check
 -- The approve-first flow: new quote statuses and two timestamps (safe to repeat).
 alter table public.repair_quotes drop constraint if exists repair_quotes_status_check;
 alter table public.repair_quotes add constraint repair_quotes_status_check
-  check (status in ('sent', 'approved', 'balance_due', 'paid', 'completed', 'declined', 'withdrawn'));
+  check (status in ('sent', 'approved', 'balance_due', 'paid', 'completed', 'declined', 'withdrawn', 'cancelled'));
 alter table public.repair_quotes
   add column if not exists approved_at timestamptz,
   add column if not exists repaired_at timestamptz;

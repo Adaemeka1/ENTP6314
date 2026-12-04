@@ -410,6 +410,7 @@ mechanic is on site**. NemaGo's position against them rests on three things:
 | Vehicles (year, make, model, current mileage; up to 10 per driver. VIN and mileage history come later) | Stored. Visible only to the driver who saved them (Row Level Security). Deleted when the driver removes the car or deletes their account | Pricing, reminders, prediction |
 | Symptom photos, descriptions, warning lights | Stored with consent for training; otherwise deleted after job closes. **Today's guided triage does not store or upload photos at all** (the photo stays on the driver's device), and the triage answers are not stored; only the one-line triage summary inside the request description is | Triage and training |
 | Driver's issue photo (added while booking) | **Stored, with the driver's explicit consent (a tick box at booking; the time of consent is recorded).** One JPEG per job (3 MB at most) in a **private** Supabase Storage bucket (`issue-photos`). The browser re-saves it as a plain JPEG first, so any GPS or other tags are dropped. Only the driver and verified technicians who can see that job (open, or assigned to them) can open it, through short-lived private links. **Deleted automatically when the job closes** (completed, declined or cancelled): technicians lose access at once, and the server deletes the file right after the job closes, with a daily clean-up as a safety net. It is **not** kept for training: that needs a separate consent we have not built | Letting the technician inspect the problem before arriving |
+| Why an approved repair was closed (one of: car owner canceled, part unavailable, needs shop lift, other; no free text) and when | Stored with the repair quote. The driver and that technician can read it | Telling the car owner why, and job records |
 | OBD fault codes | Stored | Triage and training |
 | Dispatch request (problem description, general area, street address, status, accepting mechanic's first name and ETA) | Stored. The description is erased when the driver cancels, unless they consent to training use. The street address is visible only to the driver and the mechanic who accepted. No GPS is stored | Matching and job history |
 | Job records (diagnosis predicted vs. confirmed, parts, labor time, price quoted vs. final, ratings) | Stored | The flywheel dataset |
@@ -498,8 +499,11 @@ These are not yet answered and need a team decision:
   before work starts with **no charge**; the mechanic marks the repair complete; the
   driver then pays parts + labor - $80 in the app, and the mechanic is paid 90% of the
   labor above $80. **Open:** unlike F5, no card is authorized or held at approval, so a
-  driver could leave without paying, and NemaGo has already bought the parts. Also open:
-  how an approved repair that never happens gets closed (staff only, in the database).
+  driver could leave without paying, and NemaGo has already bought the parts. The
+  assigned technician can close an approved repair they can't do (with a reason);
+  **open:** whether the $115 visit payment should be refunded in that case (today it
+  is not), who pays for parts already bought, and what happens if a finished repair is
+  never paid.
 - **Loss liability:** because NemaGo collects the payment and pays mechanics
   afterward, NemaGo is responsible for losses from refunds and chargebacks that
   happen after a mechanic has been paid (Stripe requires this acknowledgement

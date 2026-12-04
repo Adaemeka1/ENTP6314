@@ -2690,3 +2690,8 @@ html {
     scroll-margin-top: 160px;
   }
 }
+
+/* Keeps "Can't Complete / Cancel Repair" clearly apart from "Mark Repair Complete". */
+.repair-cancel {
+  margin-top: 28px;
+}

@@ -154,6 +154,8 @@ export function friendlyError(code: unknown) {
       return "This repair quote can't be approved right now.";
     case "cannot_pay":
       return "The balance can't be paid right now. Please refresh the page.";
+    case "cannot_cancel_repair":
+      return "This repair can't be cancelled now. Please refresh the page.";
     case "cannot_finish_repair":
       return "This repair can't be marked complete right now. Please refresh the page.";
     case "consent_required":
