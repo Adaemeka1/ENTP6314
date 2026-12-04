@@ -31,13 +31,14 @@ export const SCENES: DemoScene[] = [
   },
   {
     title: "Path B: $115 checkout, photo upload & matching",
-    seconds: 22,
+    seconds: 27,
     captions: [
       [0, "When something is wrong and they aren’t sure what it is, they pick Path B."],
-      [4.9, "They tick the privacy consent box, upload a photo of the car issue,"],
-      [9.4, "and pay 115 dollars upfront via Stripe—35 dollars for dispatch and 80 dollars for the diagnosis."],
-      [14.9, "Behind the scenes, NemaGo matches them with verified technicians using four factors:"],
-      [18.8, "distance and ETA, current availability, ASE skill level, and 5-star ratings."],
+      [4.9, "They describe the problem and tell us where the car is parked."],
+      [9.9, "They can also add a photo of the car issue after ticking the privacy consent box."],
+      [14.8, "Then they pay 115 dollars upfront via Stripe—35 dollars for dispatch and 80 dollars for the diagnosis."],
+      [19.9, "Behind the scenes, NemaGo matches them with verified technicians using four factors:"],
+      [23.8, "distance and ETA, current availability, ASE skill level, and 5-star ratings."],
     ],
   },
   {
@@ -71,6 +72,6 @@ export const SCENE_STARTS = SCENES.map((_, i) => SCENES.slice(0, i).reduce((sum,
 
 // "Relaxed" stretches the whole tour (and its captions) for a slower speaking pace.
 export const PACES = [
-  { id: "script", label: "Script pace (1:50)", stretch: 1 },
-  { id: "relaxed", label: "Relaxed (2:10)", stretch: 130 / 110 },
+  { id: "script", label: "Script pace (1:55)", stretch: 1 },
+  { id: "relaxed", label: "Relaxed (2:15)", stretch: 1.18 },
 ];

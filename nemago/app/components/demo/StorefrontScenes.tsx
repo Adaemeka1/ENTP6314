@@ -155,11 +155,11 @@ export function ScenePathB({ t }: { t: number }) {
     setValue(field("Make")(root), "Ford");
     setValue(field("Model")(root), "F-150");
     setValue(field("VIN")(root), "1FTFW1E50MFA12345");
-    setValue(field("Describe the problem")(root), typed("Puddle under the engine and steam", t, 3.7, 5));
-    setValue(field("Your general area")(root), "Frisco");
-    setValue(field("Where is your car?")(root), "Main St & Dallas Pkwy");
-    if (t >= 5.8) tick(root.querySelector(".consent-row input"));
-    if (t >= 6.8 && !askedForPhoto.current) {
+    setValue(field("Describe the problem")(root), typed("Puddle under the engine and steam", t, 5, 6.8));
+    setValue(field("Your general area")(root), typed("Frisco", t, 7.4, 8.1));
+    setValue(field("Where is your car?")(root), typed("Main St & Dallas Pkwy", t, 8.6, 9.5));
+    if (t >= 10.8) tick(root.querySelector(".consent-row input"));
+    if (t >= 11.8 && !askedForPhoto.current) {
       const button = byText("button", "Use Sample Car Issue Photo")(root);
       if (button instanceof HTMLButtonElement) {
         askedForPhoto.current = true;
@@ -171,17 +171,20 @@ export function ScenePathB({ t }: { t: number }) {
   let focus: Focus = null;
   if (!booking) {
     if (t >= 1) focus = { key: "path-b", find: byText(".choice-card", "Something Is Wrong"), tap: t > 2.7 };
-  } else if (t >= 4.9 && t < 6.5) focus = { key: "consent", find: q(".consent-row"), tap: t > 5.6 };
-  else if (t >= 6.5 && t < 7.2)
-    focus = { key: "sample", find: byText("button", "Use Sample Car Issue Photo"), tap: t > 6.7 };
-  else if (t >= 7.2 && t < 9.4) focus = { key: "photo", find: q(".dropzone-frame") };
-  else if (t >= 9.4 && t < 11.4) focus = { key: "summary", find: q(".price-breakdown") };
-  else if (t >= 11.4 && t < 12.8)
-    focus = { key: "pay", find: byText("button", "book a diagnosis"), tap: t > 12.2 };
+  } else if (t >= 4.2 && t < 7.2) focus = { key: "describe", find: byText("label", "Describe the problem") };
+  else if (t >= 7.2 && t < 8.4) focus = { key: "area", find: byText("label", "Your general area") };
+  else if (t >= 8.4 && t < 9.9) focus = { key: "address", find: byText("label", "Where is your car?") };
+  else if (t >= 9.9 && t < 11.5) focus = { key: "consent", find: q(".consent-row"), tap: t > 10.6 };
+  else if (t >= 11.5 && t < 12.2)
+    focus = { key: "sample", find: byText("button", "Use Sample Car Issue Photo"), tap: t > 11.7 };
+  else if (t >= 12.2 && t < 14.4) focus = { key: "photo", find: q(".dropzone-frame") };
+  else if (t >= 14.4 && t < 16.4) focus = { key: "summary", find: q(".price-breakdown") };
+  else if (t >= 16.4 && t < 17.8)
+    focus = { key: "pay", find: byText("button", "book a diagnosis"), tap: t > 17.2 };
 
-  const matching = t >= 15;
+  const matching = t >= 20;
   const overlay =
-    t >= 12.8 ? (
+    t >= 17.8 ? (
       <div className="demo-overlay">
         {!matching ? (
           <div className="card">
@@ -192,7 +195,7 @@ export function ScenePathB({ t }: { t: number }) {
               title="NemaGo diagnosis visit"
               badge={null}
             />
-            {t < 14 ? (
+            {t < 19 ? (
               <div className="btn btn-primary">Pay {formatCents(DIAGNOSIS.totalCents)}</div>
             ) : (
               <div className="notice notice-success">Payment received</div>
@@ -205,10 +208,10 @@ export function ScenePathB({ t }: { t: number }) {
             <ul className="demo-factors">
               {(
                 [
-                  [18.8, "Distance & ETA", "11 minutes away"],
-                  [19.6, "Current availability", "On shift now"],
-                  [20.4, "ASE skill level", "ASE certified, engine repair"],
-                  [21.2, "5-star rating", "★★★★★ 5.0 (sample)"],
+                  [23.8, "Distance & ETA", "11 minutes away"],
+                  [24.6, "Current availability", "On shift now"],
+                  [25.4, "ASE skill level", "ASE certified, engine repair"],
+                  [26.2, "5-star rating", "★★★★★ 5.0 (sample)"],
                 ] as const
               ).map(([at, name, detail]) => (
                 <li key={name} className={t >= at ? "on" : ""}>
@@ -239,10 +242,12 @@ export function ScenePathB({ t }: { t: number }) {
       <Highlights
         title="Path B: Something Is Wrong"
         items={[
-          [t >= 5.8, "Consent checkbox"],
-          [t >= 7.4, "Issue photo"],
-          [t >= 11.4, "$115 checkout: $35 dispatch + $80 diagnosis"],
-          [t >= 15, "4-Factor Matching"],
+          [t >= 5, "Problem description"],
+          [t >= 7.4, "General area + exact address"],
+          [t >= 10.8, "Consent checkbox"],
+          [t >= 12.4, "Issue photo (optional)"],
+          [t >= 16.4, "$115 checkout: $35 dispatch + $80 diagnosis"],
+          [t >= 20, "4-Factor Matching"],
         ]}
       />
     </div>
