@@ -65,6 +65,9 @@ export function Landing() {
               </li>
             ))}
           </ol>
+          <p className="tour-link">
+            <Link href="/demo">▶ Watch 2-Min App Tour</Link>
+          </p>
         </section>
 
         <section id="services" className="site-section">

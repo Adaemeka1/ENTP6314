@@ -370,6 +370,17 @@ Money rules:
 - The issue photo field also has a "Use Sample Car Issue Photo" button (`lib/samplePhoto.ts`, drawn in the
   browser, stamped SAMPLE); it goes through the same consent and private upload.
 
+### App tour (`/demo`)
+
+- A public, self-playing walkthrough for pitch videos: `app/app/demo/page.tsx` and
+  `app/components/demo/*` (the narration, scene lengths and pace are in `script.ts`). The homepage
+  "How It Works" section links to it ("Watch 2-Min App Tour").
+- It reuses the real screens and components with **sample data**. It must never call the database,
+  the API routes or Stripe: forms are never submitted. The payment screen, matching card, rating
+  card and technician cards are demo-only copies, so update them when the real screens change.
+- The header says "Simulated walkthrough · sample data"; keep that label. Inside the tour only,
+  green badges are recoloured sky/navy and the map is greyscale; the live app is unchanged.
+
 ## Design system
 
 One stylesheet, `app/app/globals.css`, for every screen. Calm, high-trust, readable

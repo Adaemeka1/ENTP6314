@@ -1,0 +1,414 @@
+/* The /demo walkthrough only. Everything is scoped under .demo-root. */
+.demo-root {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--navy);
+}
+.demo-clean {
+  cursor: none;
+}
+.demo-fit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+}
+.demo-stage {
+  /* Strictly navy, sky blue and white for the video: the app's green badges turn sky blue here. */
+  --emerald: #0f172a;
+  --emerald-soft: #e0f2fe;
+  --emerald-line: #7dd3fc;
+  --emerald-ink: #075985;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1280px;
+  height: 720px;
+  display: flex;
+  flex-direction: column;
+  background: var(--page);
+  pointer-events: none;
+  user-select: none;
+}
+.demo-head {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 28px;
+  background: var(--white);
+  border-bottom: 2px solid var(--border);
+}
+.demo-head p {
+  margin: 0;
+  font-weight: 800;
+  font-size: 20px;
+}
+.demo-head p span {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 16px;
+}
+.demo-head small {
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+.demo-body {
+  height: 566px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: demo-in 0.45s ease both;
+}
+@keyframes demo-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.demo-caption {
+  height: 102px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 40px;
+}
+.demo-caption p {
+  max-width: 1040px;
+  margin: 0;
+  padding: 12px 22px;
+  border-radius: 14px;
+  background: var(--navy);
+  color: var(--white);
+  font-size: 21px;
+  line-height: 1.35;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Frames */
+.demo-browser {
+  position: relative;
+  width: 1220px;
+  height: 548px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 2px solid var(--border-strong);
+  border-radius: 16px;
+  background: var(--white);
+}
+.demo-browser-bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 14px;
+  background: var(--navy);
+}
+.demo-browser-bar i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: #7dd3fc;
+}
+.demo-browser-bar span {
+  margin-left: 14px;
+  color: var(--white);
+  font-size: 13px;
+}
+.demo-single,
+.demo-split {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 56px;
+}
+.demo-phone-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.demo-phone-label {
+  margin: 0 0 6px;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.demo-phone {
+  width: 410px;
+  height: 528px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 8px solid var(--navy);
+  border-radius: 34px;
+  background: var(--page);
+}
+.demo-appbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--navy);
+  color: var(--white);
+}
+.demo-appbar .logo {
+  color: var(--white);
+  font-size: 17px;
+}
+.demo-who {
+  font-size: 13px;
+  font-weight: 700;
+  color: #7dd3fc;
+}
+.demo-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.demo-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.demo-pad {
+  padding: 12px;
+  font-size: 16px;
+}
+.demo-pad .btn {
+  text-align: center;
+}
+.demo-view .track-map {
+  height: 230px;
+}
+/* The street map's own colors include orange roads: show it in cool greys. */
+.demo-stage .leaflet-tile-pane {
+  filter: grayscale(1) brightness(1.04);
+}
+.demo-stage .leaflet-control-zoom {
+  display: none;
+}
+
+/* Highlight ring and pointer */
+.demo-ring {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border: 4px solid var(--action);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 3px rgba(15, 23, 42, 0.85),
+    0 0 22px 6px rgba(56, 189, 248, 0.55);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1200;
+  transition:
+    opacity 0.25s,
+    width 0.25s,
+    height 0.25s;
+}
+.demo-pointer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  z-index: 1201;
+}
+.demo-pointer::before {
+  content: "";
+  position: absolute;
+  top: -16px;
+  left: -16px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid var(--action);
+  opacity: 0;
+}
+.demo-pointer-tap::before {
+  animation: demo-tap 0.6s ease-out infinite;
+}
+@keyframes demo-tap {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
+
+/* Side checklist, overlays and small pieces */
+.demo-highlights {
+  width: 430px;
+}
+.demo-highlights h2 {
+  margin: 0 0 18px;
+  font-size: 30px;
+}
+.demo-highlights ul,
+.demo-factors {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.demo-highlights li,
+.demo-factors li {
+  padding: 14px 18px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--white);
+  color: var(--ink-muted);
+  font-weight: 700;
+  opacity: 0.5;
+  transition: all 0.3s;
+}
+.demo-highlights li.on,
+.demo-factors li.on {
+  border-color: var(--action);
+  background: var(--action-soft);
+  color: var(--ink);
+  opacity: 1;
+}
+.demo-factors li {
+  display: flex;
+  flex-direction: column;
+}
+.demo-factors span {
+  font-weight: 500;
+  font-size: 15px;
+}
+.demo-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  padding: 12px;
+  background: var(--page);
+  animation: demo-in 0.35s ease both;
+}
+.demo-badge-big {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--white);
+  font-weight: 800;
+}
+.demo-palette {
+  position: absolute;
+  right: 40px;
+  bottom: 110px;
+  z-index: 30;
+  display: flex;
+  gap: 18px;
+  padding: 12px 20px;
+  border: 2px solid var(--navy);
+  border-radius: 999px;
+  background: var(--white);
+  font-weight: 800;
+  animation: demo-in 0.4s ease both;
+}
+.demo-palette span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.demo-palette i {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+}
+.demo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.demo-chips span {
+  padding: 8px 14px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--white);
+  font-weight: 700;
+  font-size: 14px;
+}
+.demo-chips span.on {
+  border-color: var(--navy);
+  background: var(--action);
+}
+
+/* Control bar (outside the recorded stage) */
+.demo-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  padding: 8px 12px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  background: var(--white);
+  font-size: 14px;
+}
+.demo-controls button,
+.demo-controls select {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--navy);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.demo-controls button[aria-pressed="true"] {
+  background: var(--action-soft);
+}
+.demo-controls button.demo-primary {
+  min-width: 84px;
+  background: var(--action);
+}
+.demo-jumps {
+  display: flex;
+  gap: 4px;
+}
+.demo-time {
+  min-width: 82px;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The matching card must fit all four factors on the phone screen. */
+.demo-overlay h2 {
+  margin: 10px 0;
+  font-size: 20px;
+}
+.demo-overlay .demo-factors {
+  gap: 8px;
+}
+.demo-overlay .demo-factors li {
+  padding: 7px 14px;
+}

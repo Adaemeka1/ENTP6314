@@ -2695,3 +2695,15 @@ html {
 .repair-cancel {
   margin-top: 28px;
 }
+
+/* "Watch 2-Min App Tour" under How NemaGo Works. */
+.tour-link {
+  margin: 18px 0 0;
+  text-align: center;
+}
+.tour-link a {
+  display: inline-block;
+  padding: 10px 14px;
+  color: var(--action-ink);
+  font-weight: 700;
+}

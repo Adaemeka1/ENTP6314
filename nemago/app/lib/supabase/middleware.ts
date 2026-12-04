@@ -7,8 +7,9 @@ import { NextResponse, type NextRequest } from "next/server";
 // /api/cron/purge-photos is Vercel's daily clean-up: it takes no input and only deletes the
 // photos of jobs that are already closed.
 // "/" is the public storefront (signed-in people are redirected from it by the page itself),
-// and "/terms" and "/privacy" are its legal pages.
-const PUBLIC_PATHS = ["/", "/terms", "/privacy", "/login", "/signup", "/forgot-password", "/auth", "/api/stripe/webhook", "/api/cron/purge-photos"];
+// and "/terms" and "/privacy" are its legal pages. "/demo" is the self-playing app tour: it
+// uses made-up sample data and never reads the database.
+const PUBLIC_PATHS = ["/", "/demo", "/terms", "/privacy", "/login", "/signup", "/forgot-password", "/auth", "/api/stripe/webhook", "/api/cron/purge-photos"];
 
 function isPublic(pathname: string) {
   return PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));

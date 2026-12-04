@@ -10,6 +10,7 @@ payments. The old clickable demo is `../index.html` and is separate.
 |---|---|
 | `/` | Public storefront for signed-out visitors (signed-in people go to their home screen) |
 | `/terms`, `/privacy` | Draft legal placeholders |
+| `/demo` | Self-playing app tour for pitch videos (sample data only, no database or payment calls) |
 | `/login` | Sign in with Google or email + password |
 | `/signup` | Create an account, choose driver or mechanic |
 | `/forgot-password`, `/reset-password` | Reset a forgotten password by email |
@@ -28,7 +29,7 @@ prices and the service-fee percentage live in `lib/fees.ts` and are placeholders
 The Stripe and Supabase secret keys, the webhook and the API routes are listed in
 `../CLAUDE.md`.
 
-Anyone who isn't signed in gets sent to `/login`, except on the public pages (`/`, `/terms`,
+Anyone who isn't signed in gets sent to `/login`, except on the public pages (`/`, `/demo`, `/terms`,
 `/privacy` and the sign-in pages; see `lib/supabase/middleware.ts`).
 
 ## One-time setup
