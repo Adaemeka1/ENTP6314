@@ -50,7 +50,7 @@ export default async function MechanicHome({
       <span className="badge badge-success">Verified</span>
       <Link href="/mechanic/jobs" className="card card-link">
         <strong>Job requests</strong>
-        <p className="muted">See new requests from drivers and accept them live.</p>
+        <p className="muted">See new requests from car owners and accept them live.</p>
       </Link>
       <Link href="/mechanic/payouts" className="card card-link">
         <strong>Set Up Payouts</strong>

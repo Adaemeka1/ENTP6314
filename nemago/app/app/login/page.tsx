@@ -23,7 +23,7 @@ export default async function LoginPage({
       </header>
       <main className="login-main">
         <h1>What&rsquo;s your phone number or email?</h1>
-        <p className="muted">Drivers and technicians sign in here.</p>
+        <p className="muted">Car Owners and technicians sign in here.</p>
 
         {params.signed_out && <Notice kind="success">You’re signed out.</Notice>}
         {error && <Notice kind="error">{error}</Notice>}

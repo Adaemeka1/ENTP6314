@@ -37,7 +37,7 @@ const QUESTIONS: { q: string; a: React.ReactNode }[] = [
           certification, insurance and a background check.
         </p>
         <p>
-          After each completed job, drivers can rate their technician from 1 to 5 stars. (In this demo, the star ratings
+          After each completed job, car owners can rate their technician from 1 to 5 stars. (In this demo, the star ratings
           shown while matching and tracking are 5-star sample values.)
         </p>
       </>

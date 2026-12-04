@@ -132,7 +132,7 @@ export function JobTracker({
         {note && (
           <p className="muted small" role="status">
             {note} {name} through NemaGo isn&rsquo;t switched on yet. This is a demo, and no phone number is shared
-            with drivers.
+            with car owners.
           </p>
         )}
         <p className="match-demo-note">

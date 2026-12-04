@@ -40,16 +40,16 @@ export function IssuePhoto({ requestId }: { requestId: string }) {
 
   return (
     <div className="issue-photo">
-      <p className="rate-label">Photo from the driver</p>
-      <button type="button" className="issue-photo-thumb" onClick={() => setOpen(true)} aria-label="Enlarge the driver’s photo of the problem">
+      <p className="rate-label">Photo from the car owner</p>
+      <button type="button" className="issue-photo-thumb" onClick={() => setOpen(true)} aria-label="Enlarge the car owner’s photo of the problem">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={url} alt="The driver’s photo of the problem" />
+        <img src={url} alt="The car owner’s photo of the problem" />
         <span className="issue-photo-hint">Tap to enlarge</span>
       </button>
       {open && (
-        <div className="lightbox" role="dialog" aria-modal="true" aria-label="The driver’s photo of the problem" onClick={() => setOpen(false)}>
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label="The car owner’s photo of the problem" onClick={() => setOpen(false)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={url} alt="The driver’s photo of the problem, enlarged" />
+          <img src={url} alt="The car owner’s photo of the problem, enlarged" />
           <button type="button" className="btn btn-primary lightbox-close" onClick={() => setOpen(false)} autoFocus>
             Close
           </button>

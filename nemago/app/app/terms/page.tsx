@@ -8,7 +8,7 @@ export default function Terms() {
   return (
     <LegalPage title="Terms of Service">
       <h2>The service</h2>
-      <p>NemaGo connects drivers with verified mobile technicians in {SERVICE_AREA}. This is a demo: payments run in test mode.</p>
+      <p>NemaGo connects car owners with verified mobile technicians in {SERVICE_AREA}. This is a demo: payments run in test mode.</p>
       <h2>Booking and payment</h2>
       <p>
         Your booking is paid when you make it. You can cancel for a full refund until your technician arrives. A repair

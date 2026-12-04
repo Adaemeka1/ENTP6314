@@ -61,7 +61,7 @@ export function PayoutsCard({
           <span className="badge badge-success">Payouts are set up</span>
           <p className="muted">
             You&rsquo;ll receive the $80.00 diagnostic fee for each job once you record a diagnosis and
-            mark it complete, or if the driver cancels after your diagnosis. Stripe sends the money to your
+            mark it complete, or if the car owner cancels after your diagnosis. Stripe sends the money to your
             bank on its normal schedule.
           </p>
         </>

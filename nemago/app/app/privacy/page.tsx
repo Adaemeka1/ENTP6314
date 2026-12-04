@@ -7,7 +7,7 @@ export default function Privacy() {
     <LegalPage title="Privacy">
       <h2>What we keep</h2>
       <ul>
-        <li>Your account details and the role you chose (driver or technician).</li>
+        <li>Your account details and the role you chose (car owner or technician).</li>
         <li>Vehicles you save, and your job requests, including the service address.</li>
         <li>Ratings and reviews you leave, and payment record numbers. Card details are held by Stripe, not by us.</li>
       </ul>

@@ -28,7 +28,7 @@ export default async function MechanicJobsPage() {
       <span className="badge badge-success badge-block">Verified technician</span>
       <h1 style={{ marginTop: 10 }}>Job requests</h1>
       <p className="muted">
-        Paid, price-locked jobs from drivers appear here live. The best fit for you is listed first.
+        Paid, price-locked jobs from car owners appear here live. The best fit for you is listed first.
       </p>
       <MechanicJobs
         payoutsEnabled={Boolean(mechanic?.payouts_enabled)}

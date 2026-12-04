@@ -165,7 +165,7 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
   async function arrive(r: DispatchRequest) {
     if (
       r.status === "accepted" &&
-      !window.confirm("Tap this only when you are with the car. The driver can no longer get a refund after this. Continue?")
+      !window.confirm("Tap this only when you are with the car. The car owner can no longer get a refund after this. Continue?")
     ) {
       return;
     }
@@ -206,7 +206,7 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
       {message && <div className="notice notice-error">{message}</div>}
 
       <label className="eta-pick">
-        When you accept, tell the driver you&rsquo;ll arrive in
+        When you accept, tell the car owner you&rsquo;ll arrive in
         <select value={eta} onChange={(e) => setEta(Number(e.target.value))}>
           {ETA_CHOICES.map((m) => (
             <option key={m} value={m}>
@@ -258,7 +258,7 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
             <div key={r.id} className="card job-matched">
               <span className="badge badge-success">{arrived ? "You've arrived" : "Assigned to you"}</span>
               <p>
-                <strong>{contactOf(r)?.driver_first_name ?? "The driver"}</strong>
+                <strong>{contactOf(r)?.driver_first_name ?? "The car owner"}</strong>
                 {arrived ? " is with you." : " is expecting you in about " + r.eta_minutes + " minutes."}
               </p>
               <p className="small">
@@ -296,7 +296,7 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
               {!arrived && (
                 <>
                   <p className="muted small">
-                    The driver can still cancel for a full refund until you tap &ldquo;I&rsquo;ve arrived&rdquo;.
+                    The car owner can still cancel for a full refund until you tap &ldquo;I&rsquo;ve arrived&rdquo;.
                   </p>
                   <button
                     type="button"
@@ -374,11 +374,11 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
           return (
             <div key={r.id} className="card">
               <span className={cancelled ? "badge" : "badge badge-success"}>
-                {cancelled ? "Cancelled by the driver after you arrived" : "Completed"}
+                {cancelled ? "Cancelled by the car owner after you arrived" : "Completed"}
               </span>
               {cancelled && (
                 <p className="muted small">
-                  The driver cancelled after you arrived, so the payment is not refunded and you&rsquo;re still
+                  The car owner cancelled after you arrived, so the payment is not refunded and you&rsquo;re still
                   paid your {MECHANIC_PERCENT}%.
                 </p>
               )}
@@ -410,7 +410,7 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
         }
         return (
           <div key={r.id} className="card">
-            <span className="badge">Cancelled by the driver</span>
+            <span className="badge">Cancelled by the car owner</span>
             <p className="muted small">{r.area}. They cancelled before you arrived, so nothing is owed.</p>
           </div>
         );

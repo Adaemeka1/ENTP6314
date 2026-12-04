@@ -80,7 +80,7 @@ export function DiagnosedJobCard({
             <span className="badge badge-success">Repair approved and paid</span>
             <h3 className="gate-title">Repair scheduled</h3>
             <div className="gate-when">
-              <strong>{contactOf(r)?.driver_first_name ?? "The driver"} expects you</strong>
+              <strong>{contactOf(r)?.driver_first_name ?? "The car owner"} expects you</strong>
               <span>{formatRepairWhen(quote.repair_date, quote.window_start)}</span>
             </div>
             <p className="small">
@@ -123,13 +123,13 @@ function QuoteSentSummary({ quote }: { quote: RepairQuote }) {
   return (
     <div className="gate-card">
       <span className="badge">Quote sent</span>
-      <h3 className="gate-title">Waiting for the driver</h3>
+      <h3 className="gate-title">Waiting for the car owner</h3>
       <p className="small">
         <strong>{quote.issue_summary}</strong>
         <br />
         {formatRepairWhen(quote.repair_date, quote.window_start)}
         <br />
-        Balance due from the driver: <strong>{formatCents(quote.net_due_cents)}</strong>
+        Balance due from the car owner: <strong>{formatCents(quote.net_due_cents)}</strong>
       </p>
       <p className="muted small">
         This updates by itself when they approve and pay, or decline. If they approve, you&rsquo;ll see the repair
@@ -158,7 +158,7 @@ export function RepairPayoutNote({
   if (quote.status === "declined") {
     return (
       <p className="muted small">
-        The driver declined the repair. You keep the {formatCents(mechanicPayoutCents(quote.credit_cents))} you were paid on arrival.
+        The car owner declined the repair. You keep the {formatCents(mechanicPayoutCents(quote.credit_cents))} you were paid on arrival.
       </p>
     );
   }
@@ -179,7 +179,7 @@ export function RepairPayoutNote({
           <span className="badge badge-success">Repair approved and paid</span>
           <h3 className="gate-title">Repair scheduled</h3>
           <div className="gate-when">
-            <strong>{contactOf(request)?.driver_first_name ?? "The driver"} expects you</strong>
+            <strong>{contactOf(request)?.driver_first_name ?? "The car owner"} expects you</strong>
             <span>{formatRepairWhen(quote.repair_date, quote.window_start)}</span>
           </div>
           <p className="small">

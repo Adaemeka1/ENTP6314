@@ -288,6 +288,9 @@ Money rules:
 
 ### Launch-readiness updates (technician wording, issue photo, parts PIN, safety check, receipt)
 
+- **"Car Owner" in the UI.** Everything people read says "car owner" / "Car Owner", never "driver", except
+  "driver's license" for ID checks. Database names (`drivers`, `driver_id`, `driver_first_name`), routes
+  (`/driver/...`) and the role value `"driver"` are unchanged. New text must say "car owner".
 - **"Technician" in the UI.** Everything people read says "technician" / "Technician". Code, routes
   (`/mechanic/...`), database names (`mechanic_id`, `mechanic_first_name`, `is_verified_mechanic()`), and
   the role value `"mechanic"` stay as they are so nothing breaks. New text must say "technician". Brand

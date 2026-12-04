@@ -6,7 +6,7 @@ export function RolePicker() {
       <label className="role">
         <input type="radio" name="role" value="driver" required />
         <span>
-          <strong>Driver</strong>
+          <strong>Car Owner</strong>
           <small>I need help with my car</small>
         </span>
       </label>

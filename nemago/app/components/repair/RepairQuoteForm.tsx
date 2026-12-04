@@ -61,7 +61,7 @@ export function RepairQuoteForm({
     setProblem("");
     if (
       !window.confirm(
-        "Send this quote to the driver? You can't change it after it's sent. They can approve and pay, or decline.",
+        "Send this quote to the car owner? You can't change it after it's sent. They can approve and pay, or decline.",
       )
     ) {
       return;
@@ -88,7 +88,7 @@ export function RepairQuoteForm({
         Send Repair Quote
       </h3>
       <p className="muted small">
-        Need to fix what you found? Send the driver a quote. They approve and pay the balance, or decline.
+        Need to fix what you found? Send the car owner a quote. They approve and pay the balance, or decline.
       </p>
       {problem && <div className="notice notice-error">{problem}</div>}
 
@@ -141,7 +141,7 @@ export function RepairQuoteForm({
           ))}
         </div>
         <p className="muted small">
-          Sample photos only for now: uploading your own photo isn&rsquo;t switched on yet (it needs a driver-consent and storage step first). Pick the one that matches the repair.
+          Sample photos only for now: uploading your own photo isn&rsquo;t switched on yet (it needs a car-owner consent and storage step first). Pick the one that matches the repair.
         </p>
       </div>
 
@@ -173,8 +173,8 @@ export function RepairQuoteForm({
       </div>
       <p className="muted small">
         NemaGo buys every part and the manufacturer&rsquo;s warranty covers it, so you never pay for parts. Enter the
-        parts total the driver should be quoted (0 if none). Labor includes the {formatCents(8000)} diagnosis you
-        already did, which is credited to the driver.
+        parts total the car owner should be quoted (0 if none). Labor includes the {formatCents(8000)} diagnosis you
+        already did, which is credited to the car owner.
       </p>
 
       <div className="pay-row">

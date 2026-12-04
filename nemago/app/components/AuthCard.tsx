@@ -31,7 +31,7 @@ export function AuthCard({
         {subtitle && <p className="muted">{subtitle}</p>}
         {children}
       </div>
-      <ul className="trust-row" aria-label="Why drivers trust NemaGo">
+      <ul className="trust-row" aria-label="Why car owners trust NemaGo">
         <li>
           <span className="badge badge-success">Verified technicians</span>
         </li>
