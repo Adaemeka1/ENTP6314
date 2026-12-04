@@ -61,7 +61,7 @@ export function RepairQuoteForm({
     setProblem("");
     if (
       !window.confirm(
-        "Send this quote to the car owner? You can't change it after it's sent. They can approve and pay, or decline.",
+        "Send this quote to the car owner? You can't change it after it's sent. They approve or decline it, and pay after you finish the repair.",
       )
     ) {
       return;
@@ -88,7 +88,7 @@ export function RepairQuoteForm({
         Send Repair Quote
       </h3>
       <p className="muted small">
-        Need to fix what you found? Send the car owner a quote. They approve and pay the balance, or decline.
+        Need to fix what you found? Send the car owner a quote. They approve it before you start, and pay the balance after you finish.
       </p>
       {problem && <div className="notice notice-error">{problem}</div>}
 
@@ -207,7 +207,7 @@ export function RepairQuoteForm({
           <RepairBreakdown partsCents={math.partsCents} laborCents={math.laborCents} />
           <p className="small">
             <strong>
-              You receive {formatCents(math.mechanicPayoutCents)} when you mark the repair complete
+              You receive {formatCents(math.mechanicPayoutCents)} when the car owner pays after the repair
             </strong>{" "}
             ({MECHANIC_PERCENT}% of labor beyond the {formatCents(math.creditCents)} you were already paid for).
             Parts are NemaGo&rsquo;s.

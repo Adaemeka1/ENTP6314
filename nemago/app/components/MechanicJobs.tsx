@@ -8,7 +8,7 @@ import { IssuePhoto } from "@/components/IssuePhoto";
 import { LiveStatus } from "@/components/LiveStatus";
 import { MatchBreakdown } from "@/components/MatchBreakdown";
 import { SafetyCheck } from "@/components/SafetyCheck";
-import { DiagnosedJobCard, RepairPayoutNote } from "@/components/repair/MechanicRepair";
+import { DiagnosedJobCard, RepairInProgressCard, RepairPayoutNote } from "@/components/repair/MechanicRepair";
 import { createClient } from "@/lib/supabase/client";
 import {
   ETA_CHOICES,
@@ -118,7 +118,11 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
     .sort((a, b) => b.match.score - a.match.score)
     .map(({ r }) => r);
   const matchFor = (r: DispatchRequest) => toPublic(scoreMechanic(me, r.problem, r.id));
-  const mine = requests.filter((r) => r.status !== "open").slice(0, 5);
+  // Unfinished jobs always show (a repair can be days away); then recent closed ones.
+  const taken = requests.filter((r) => r.status !== "open");
+  const closed = (r: DispatchRequest) => r.status === "completed" || r.status === "cancelled";
+  const unfinished = taken.filter((r) => !closed(r));
+  const mine = [...unfinished, ...taken.filter(closed)].slice(0, Math.max(5, unfinished.length));
 
   // Notice requests that appear after the screen first loaded, and flash an alert.
   const seen = useRef<Set<string> | null>(null);
@@ -364,6 +368,17 @@ export function MechanicJobs({ payoutsEnabled, me }: { payoutsEnabled: boolean; 
               earningsText={earnings(r)}
               busy={busyId !== ""}
               onCompleteJob={complete}
+              onReload={reload}
+              onMessage={setMessage}
+            />
+          );
+        }
+        if (r.status === "in_progress") {
+          return (
+            <RepairInProgressCard
+              key={r.id}
+              request={r}
+              earningsText={earnings(r)}
               onReload={reload}
               onMessage={setMessage}
             />

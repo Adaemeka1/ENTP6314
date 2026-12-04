@@ -13,17 +13,16 @@ import type { RepairQuote } from "@/lib/useRepairQuote";
 
 // The Secondary Approval Gate, as the driver sees it: the mechanic's repair quote with
 // photo proof, a plain-English summary, the proposed date and time, and the math.
-// "Approve & Pay Balance" goes to Stripe Checkout for the balance; "Decline Repair"
-// closes the job (the mechanic keeps the 90% of the $80 they were paid on arrival).
+// "Approve Repair Quote" locks in the quote so the repair can start (nothing is charged);
+// "Decline Repair" closes the job (the mechanic keeps the 90% of the $80 they were paid
+// on arrival). The balance is paid later, once the repair is finished (RepairProgress).
 export function RepairQuoteGate({
   quote,
   mechanicName,
-  checkout,
   onChanged,
 }: {
   quote: RepairQuote;
   mechanicName: string | null;
-  checkout?: string;
   onChanged: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState<"" | "approve" | "decline">("");
@@ -31,14 +30,17 @@ export function RepairQuoteGate({
   const name = mechanicName ?? "Your technician";
 
   async function approve() {
-    setBusy("approve");
-    setMessage("");
-    const { ok, data } = await postJson("/api/repair/approve", { requestId: quote.request_id });
-    if (ok && typeof data.url === "string") {
-      window.location.assign(data.url);
+    if (
+      !window.confirm(
+        `Approve this repair quote? Nothing is charged now. You pay ${formatCents(quote.net_due_cents)} in the app after the repair is finished. Once approved, it can't be cancelled here.`,
+      )
+    ) {
       return;
     }
-    setMessage(data.error === "stripe_failed" ? "We couldn't open the payment page. Please try again." : friendlyError(data.error));
+    setBusy("approve");
+    setMessage("");
+    const { error } = await createClient().rpc("approve_repair_quote", { p_request_id: quote.request_id });
+    if (error) setMessage(friendlyError(error.message));
     await onChanged();
     setBusy("");
   }
@@ -66,17 +68,10 @@ export function RepairQuoteGate({
         {name} sent a repair quote
       </h3>
       <p className="muted small">
-        Nothing is charged until you approve. Review the repair below, then approve or decline.
+        Nothing is charged now. Approve the quote before work starts, then pay the balance in the app once the repair is
+        finished.
       </p>
 
-      {checkout === "repair_success" && (
-        <div className="notice notice-success">
-          Thanks! We&rsquo;re confirming your payment with Stripe. This usually takes a few seconds.
-        </div>
-      )}
-      {checkout === "repair_cancelled" && (
-        <div className="notice notice-error">Your payment wasn&rsquo;t completed. You can try again or decline.</div>
-      )}
       {message && <div className="notice notice-error">{message}</div>}
 
       <DemoPhoto id={quote.photo_id} />
@@ -96,7 +91,7 @@ export function RepairQuoteGate({
       <WarrantyNotice />
 
       <button type="button" className="btn btn-primary" onClick={approve} disabled={busy !== ""}>
-        {busy === "approve" ? "Taking you to payment…" : `Approve & Pay Balance · ${formatCents(quote.net_due_cents)}`}
+        {busy === "approve" ? "Approving…" : "Approve Repair Quote"}
       </button>
       <button type="button" className="btn btn-google" onClick={decline} disabled={busy !== ""}>
         {busy === "decline" ? "Closing…" : "Decline Repair"}
@@ -109,23 +104,84 @@ export function RepairQuoteGate({
   );
 }
 
-// After the driver has paid: the repair is scheduled.
-export function RepairScheduled({ quote, mechanicName }: { quote: RepairQuote; mechanicName: string | null }) {
+// After approval: first the repair is under way, then (once the technician marks it
+// complete) the driver pays the final balance in Stripe Checkout.
+export function RepairProgress({
+  quote,
+  mechanicName,
+  checkout,
+  onChanged,
+}: {
+  quote: RepairQuote;
+  mechanicName: string | null;
+  checkout?: string;
+  onChanged: () => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const name = mechanicName ?? "Your technician";
+
+  async function pay() {
+    setBusy(true);
+    setMessage("");
+    const { ok, data } = await postJson("/api/repair/pay", { requestId: quote.request_id });
+    if (ok && typeof data.url === "string") {
+      window.location.assign(data.url);
+      return;
+    }
+    setMessage(friendlyError(data.error));
+    await onChanged();
+    setBusy(false);
+  }
+
+  if (quote.status === "approved") {
+    return (
+      <section className="gate-card gate-done" aria-live="polite">
+        <span className="badge badge-success">Quote approved</span>
+        <h3 className="gate-title">Your repair is in progress</h3>
+        <div className="gate-when">
+          <strong>Repair time</strong>
+          <span>{formatRepairWhen(quote.repair_date, quote.window_start)}</span>
+        </div>
+        <p className="small">
+          <strong>{quote.issue_summary}</strong>
+        </p>
+        <RepairBreakdown partsCents={quote.parts_cents} laborCents={quote.labor_cents} />
+        <p className="muted small">
+          Nothing has been charged for the repair. When {name} marks it complete, a &ldquo;Pay Final Balance&rdquo; button
+          appears here.
+        </p>
+      </section>
+    );
+  }
+
   return (
-    <section className="gate-card gate-done" aria-live="polite">
-      <span className="badge badge-success">Repair approved</span>
-      <h3 className="gate-title">Your repair is scheduled</h3>
-      <div className="gate-when">
-        <strong>{mechanicName ?? "Your technician"} will arrive</strong>
-        <span>{formatRepairWhen(quote.repair_date, quote.window_start)}</span>
-      </div>
+    <section className="gate-card" aria-labelledby="balance-title">
+      <span className="badge">Payment due</span>
+      <h3 id="balance-title" className="gate-title">
+        {name} finished your repair
+      </h3>
+      <p className="muted small">Please pay the final balance in the app before your technician leaves.</p>
+
+      {checkout === "repair_success" && (
+        <div className="notice notice-success">
+          Thanks! We&rsquo;re confirming your payment with Stripe. This usually takes a few seconds.
+        </div>
+      )}
+      {checkout === "repair_cancelled" && (
+        <div className="notice notice-error">Your payment wasn&rsquo;t completed. Please try again.</div>
+      )}
+      {message && <div className="notice notice-error">{message}</div>}
+
       <p className="small">
         <strong>{quote.issue_summary}</strong>
       </p>
-      <p className="muted small">
-        You paid the {formatCents(quote.net_due_cents)} balance. Because the repair is paid for and scheduled, it can no
-        longer be cancelled here. Your technician marks it complete when the work is done.
-      </p>
+      <RepairBreakdown partsCents={quote.parts_cents} laborCents={quote.labor_cents} />
+      <WarrantyNotice />
+
+      <button type="button" className="btn btn-primary" onClick={pay} disabled={busy}>
+        {busy ? "Taking you to payment…" : `Pay Final Balance · ${formatCents(quote.net_due_cents)}`}
+      </button>
     </section>
   );
 }

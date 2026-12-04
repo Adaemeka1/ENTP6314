@@ -493,8 +493,13 @@ These are not yet answered and need a team decision:
   doing the work, which would remove the driver's refund. The pilot has no
   safeguard beyond the diagnosis being visible to the driver. Options for later:
   a driver confirmation step, a minimum time on site, or in-app disputes (F5).
-- **Repairs beyond the $80.00:** how a repair's own price is quoted, approved
-  and paid (PRD F2) is not built. For now the job's only charge is the $115.00.
+- **Repairs beyond the $80.00 (built 2026-12-03, diagnosis jobs):** the mechanic sends
+  a photo-backed quote (the photo is a labelled demo picture); the driver approves it
+  before work starts with **no charge**; the mechanic marks the repair complete; the
+  driver then pays parts + labor - $80 in the app, and the mechanic is paid 90% of the
+  labor above $80. **Open:** unlike F5, no card is authorized or held at approval, so a
+  driver could leave without paying, and NemaGo has already bought the parts. Also open:
+  how an approved repair that never happens gets closed (staff only, in the database).
 - **Loss liability:** because NemaGo collects the payment and pays mechanics
   afterward, NemaGo is responsible for losses from refunds and chargebacks that
   happen after a mechanic has been paid (Stripe requires this acknowledgement

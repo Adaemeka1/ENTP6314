@@ -15,8 +15,9 @@ const QUESTIONS: { q: string; a: React.ReactNode }[] = [
           is needed, your technician sends a quote with photo proof and a proposed time. This is our approval gate.
         </p>
         <p>
-          You see parts + labor − your {formatCents(DIAGNOSTIC_FEE_CENTS)} diagnostic credit = the balance due. Nothing more
-          is charged unless you approve. If you decline, the job simply closes.
+          You see parts + labor − your {formatCents(DIAGNOSTIC_FEE_CENTS)} diagnostic credit = the balance due. You approve
+          the photo-backed quote before work starts, and pay the net balance in the app once your technician finishes the
+          repair. If you decline, the job simply closes.
         </p>
         <p>
           A fixed-price service (Path A) keeps its locked price. A different problem is booked as its own diagnosis visit.

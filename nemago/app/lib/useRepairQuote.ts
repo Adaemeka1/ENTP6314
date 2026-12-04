@@ -17,7 +17,9 @@ export type RepairQuote = {
   repair_date: string;
   window_start: string;
   window_end: string;
-  status: "sent" | "paid" | "completed" | "declined" | "withdrawn";
+  // approved: repair may start; balance_due: repair finished, waiting for payment.
+  // paid: only repairs paid up front under the earlier flow.
+  status: "sent" | "approved" | "balance_due" | "paid" | "completed" | "declined" | "withdrawn";
   payout_status: "none" | "pending" | "paid_out" | "failed";
 };
 

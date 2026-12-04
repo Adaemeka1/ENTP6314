@@ -8,7 +8,7 @@ import { DigitalReceipt } from "@/components/DigitalReceipt";
 import { LiveStatus } from "@/components/LiveStatus";
 import { MatchPanel } from "@/components/MatchPanel";
 import { RateTipCard } from "@/components/RateTipCard";
-import { RepairOutcomeNote, RepairQuoteGate, RepairScheduled } from "@/components/repair/RepairQuoteGate";
+import { RepairOutcomeNote, RepairProgress, RepairQuoteGate } from "@/components/repair/RepairQuoteGate";
 import { JobTracker } from "@/components/tracking/JobTracker";
 import {
   WAIT_SECONDS,
@@ -39,14 +39,27 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
       r.status === "open" ||
       r.status === "accepted" ||
       r.status === "arrived" ||
-      r.status === "diagnosed",
+      r.status === "diagnosed" ||
+      r.status === "in_progress",
   );
   const last = active ? undefined : requests[0];
 
-  // The repair quote (Secondary Approval Gate): while the mechanic has diagnosed the car,
+  // The repair quote (Secondary Approval Gate): from the diagnosis until the balance is paid,
   // and for the note about how a finished job ended.
-  const quoteFor = active?.status === "diagnosed" ? active.id : last?.status === "completed" ? last.id : null;
+  const inRepair = active?.status === "diagnosed" || active?.status === "in_progress";
+  const quoteFor = inRepair ? active.id : last?.status === "completed" ? last.id : null;
   const { quote, reload: reloadQuote } = useRepairQuote(quoteFor);
+
+  // Re-read the quote as soon as the job changes (for example when the payment lands),
+  // so the receipt doesn't wait for the next check.
+  const jobStatus = (active ?? last)?.status;
+  useEffect(() => {
+    void reloadQuote();
+  }, [jobStatus, reloadQuote]);
+
+  async function refreshRepair() {
+    await Promise.all([reloadQuote(), reload()]);
+  }
 
   // When a job has closed (completed, declined or cancelled), ask the server to delete the
   // driver's issue photo. The server also does this itself; this just makes sure it happens
@@ -253,36 +266,47 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
         </div>
       )}
 
-      {(active?.status === "arrived" || active?.status === "diagnosed") && (
+      {(active?.status === "arrived" || inRepair) && active && (
         <div className="card job-matched">
           <span className="badge badge-success">
-            {active.status === "diagnosed" ? "Diagnosis recorded" : "Your technician has arrived"}
+            {active.status === "in_progress"
+              ? "Repair approved"
+              : active.status === "diagnosed"
+                ? "Diagnosis recorded"
+                : "Your technician has arrived"}
           </span>
           <h2 className="pay-title">
             {active.mechanic_first_name ?? "Your technician"}{" "}
-            {active.status === "diagnosed" ? "found the problem" : "is with your car"}
+            {active.status === "in_progress"
+              ? "is handling your repair"
+              : active.status === "diagnosed"
+                ? "found the problem"
+                : "is with your car"}
           </h2>
-          <JobTracker
-            requestId={active.id}
-            status={active.status}
-            acceptedAt={active.accepted_at}
-            fallbackIso={active.opened_at ?? active.created_at}
-            etaMinutes={active.eta_minutes}
-            mechanicName={active.mechanic_first_name}
-            vehicle={vehicle}
-          />
+          {/* The repair may be on a later day, so the arrival map is not shown for it. */}
+          {active.status !== "in_progress" && (
+            <JobTracker
+              requestId={active.id}
+              status={active.status}
+              acceptedAt={active.accepted_at}
+              fallbackIso={active.opened_at ?? active.created_at}
+              etaMinutes={active.eta_minutes}
+              mechanicName={active.mechanic_first_name}
+              vehicle={vehicle}
+            />
+          )}
           {active.diagnosis && <p className="diagnosis-text">{active.diagnosis}</p>}
           {quote?.status === "sent" && active.status === "diagnosed" && (
-            <RepairQuoteGate
+            <RepairQuoteGate quote={quote} mechanicName={active.mechanic_first_name} onChanged={refreshRepair} />
+          )}
+          {(quote?.status === "approved" || quote?.status === "balance_due") && (
+            <RepairProgress
               quote={quote}
               mechanicName={active.mechanic_first_name}
               checkout={checkout}
-              onChanged={async () => {
-                await Promise.all([reloadQuote(), reload()]);
-              }}
+              onChanged={refreshRepair}
             />
           )}
-          {quote?.status === "paid" && <RepairScheduled quote={quote} mechanicName={active.mechanic_first_name} />}
           <p className="small">
             <strong>Booking:</strong> {bookingTitle(active)}
             {vehicle && (
@@ -296,10 +320,11 @@ export function DriverDispatch({ checkout }: { checkout?: string }) {
           </p>
           <ReceiptDetails request={active} />
           <p className="muted small">
-            Your technician is on site, so this payment is no longer refundable, whether the job is completed or
-            cancelled.
+            {active.status === "in_progress"
+              ? "Your visit payment is not refundable. An approved repair can’t be cancelled here."
+              : "Your technician is on site, so this payment is no longer refundable, whether the job is completed or cancelled."}
           </p>
-          {quote?.status !== "paid" && (
+          {active.status !== "in_progress" && (
             <button type="button" className="btn btn-google" onClick={() => cancel(active.id, true)} disabled={busy}>
               {busy ? "Cancelling…" : "Cancel (no refund)"}
             </button>

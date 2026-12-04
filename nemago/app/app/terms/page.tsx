@@ -12,7 +12,8 @@ export default function Terms() {
       <h2>Booking and payment</h2>
       <p>
         Your booking is paid when you make it. You can cancel for a full refund until your technician arrives. A repair
-        quoted after a diagnosis is only charged if you approve it.
+        quoted after a diagnosis only goes ahead if you approve it, and you pay its balance once the repair is
+        finished.
       </p>
       <h2>Warranty</h2>
       <p>{WARRANTY_NOTICE}</p>

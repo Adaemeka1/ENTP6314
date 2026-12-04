@@ -29,7 +29,7 @@ alter table public.dispatch_requests
   drop constraint if exists dispatch_requests_status_check;
 alter table public.dispatch_requests
   add constraint dispatch_requests_status_check
-  check (status in ('awaiting_payment', 'open', 'accepted', 'arrived', 'diagnosed', 'completed', 'cancelled'));
+  check (status in ('awaiting_payment', 'open', 'accepted', 'arrived', 'diagnosed', 'in_progress', 'completed', 'cancelled'));
 
 alter table public.dispatch_requests
   add column if not exists booking_type text not null default 'diagnosis'
@@ -50,7 +50,7 @@ alter table public.dispatch_requests
 drop index if exists public.one_active_request_per_driver;
 create unique index one_active_request_per_driver
   on public.dispatch_requests (driver_id)
-  where status in ('awaiting_payment', 'open', 'accepted', 'arrived', 'diagnosed');
+  where status in ('awaiting_payment', 'open', 'accepted', 'arrived', 'diagnosed', 'in_progress');
 
 -- VIN and plate sit with the street address: only the customer and the mechanic
 -- who accepted can read them.
@@ -238,7 +238,7 @@ begin
   if exists (
     select 1 from public.dispatch_requests
     where driver_id = auth.uid()
-      and status in ('awaiting_payment', 'open', 'accepted', 'arrived', 'diagnosed')
+      and status in ('awaiting_payment', 'open', 'accepted', 'arrived', 'diagnosed', 'in_progress')
   ) then
     raise exception 'already_active';
   end if;
@@ -285,7 +285,7 @@ begin
   if exists (
     select 1 from public.dispatch_requests
     where driver_id = auth.uid()
-      and status in ('awaiting_payment', 'open', 'accepted', 'arrived', 'diagnosed')
+      and status in ('awaiting_payment', 'open', 'accepted', 'arrived', 'diagnosed', 'in_progress')
   ) then
     raise exception 'already_active';
   end if;

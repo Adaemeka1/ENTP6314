@@ -5,9 +5,9 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
-// "Approve & Pay Balance": the driver approves the repair quote and is sent to Stripe
-// Checkout for the balance. The amount comes from the saved quote, never from the
-// browser. The repair is scheduled when Stripe's webhook confirms the payment.
+// "Pay Final Balance": after the technician has finished the repair, the driver is sent to
+// Stripe Checkout for the balance. The amount comes from the saved quote, never from the
+// browser. The job completes when Stripe's webhook confirms the payment.
 export async function POST(request: Request) {
   const stripe = getStripe();
   const admin = createAdminClient();

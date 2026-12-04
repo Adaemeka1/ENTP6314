@@ -89,8 +89,8 @@ Backend API routes (all in `app/app/api/`, all server-only):
 | `POST /api/dispatch/complete` | Accepting mechanic | Completes the job (diagnosis jobs: after the diagnosis note; fixed-price jobs: after arriving) and pays 90% of the labor via a Stripe transfer. Also retries a failed payout |
 | `POST /api/match` | Driver (own request only) | Read-only. Scores and ranks eligible mechanics (waiting: top 3, no names; accepted: that mechanic's breakdown). Returns 503 `match_unavailable` if `match.sql` has not been run, and the screen then hides the panel |
 | `POST /api/triage` | Driver | Read-only. Validates the picked warning lights, symptoms and description and returns the **demo** triage result (cause, confidence, safety call, service). No AI provider, no photos, no database writes |
-| `POST /api/repair/approve` | Driver | "Approve & Pay Balance": opens Stripe Checkout for the saved repair quote's balance (parts + labor - $80 credit). The webhook schedules the repair |
-| `POST /api/repair/complete` | Accepting mechanic | "Mark repair complete": closes the job and pays 90% of (labor - $80) by Stripe transfer. Safe to repeat (never pays twice) |
+| `POST /api/repair/pay` | Driver | "Pay Final Balance" (only after the repair is marked complete): opens Stripe Checkout for the saved quote's balance (parts + labor - $80 credit). The webhook completes the job and pays the mechanic |
+| `POST /api/repair/complete` | Accepting mechanic | Retries a failed repair payout (and finishes repairs paid under the earlier flow). Safe to repeat (never pays twice) |
 | `POST /api/review` | Driver | Saves the star rating, tags and comment for their completed job, then opens Stripe Checkout for the chosen tip |
 | `POST /api/tip` | Driver | Opens Stripe Checkout again for a tip they chose but didn't pay. 100% goes to the mechanic when the webhook confirms it |
 | `POST /api/photo/purge` | Any signed-in user (the driver's screen calls it when a job closes) | Deletes the issue photos of jobs that are already closed. Takes no input |
@@ -111,7 +111,8 @@ Money rules:
   `lib/supabase/middleware.ts` (Stripe has no sign-in cookie).
 - **Request status flow:** `awaiting_payment` -> `open` (paid, visible to
   mechanics) -> `accepted` -> `arrived` (mechanic tapped "I've arrived") ->
-  `diagnosed` (diagnosis jobs only) -> `completed`; or `cancelled`. Not `searching` or `matched`: "matched" means a
+  `diagnosed` (diagnosis jobs only) -> `in_progress` (repair quote approved, balance not yet paid) ->
+  `completed`; or `cancelled`. Not `searching` or `matched`: "matched" means a
   mechanic accepted.
 - **Prices** (constants in `lib/fees.ts`, calculation in `lib/pricing.ts`): a diagnosis
   booking is $115.00 = $35.00 NemaGo Dispatch Fee + $80.00 Diagnosis Fee; a fixed-price
@@ -190,28 +191,38 @@ Money rules:
 
 - **Run `app/supabase/repair.sql` before deploying this.** If it hasn't been run, the quote form and
   the driver's approval card quietly hide (they read `repair_quotes` on their own, so nothing else breaks).
-- **Flow:** diagnosis job -> mechanic records the diagnosis (`diagnosed`) -> mechanic sends ONE
-  "Send Repair Quote" (issue summary, repair description, photo proof, parts total, labor total, repair
-  date and a 2-hour time window) -> driver sees the "Secondary Approval Gate" card -> **Approve & Pay
-  Balance** (Stripe Checkout, test mode): once Stripe's webhook confirms, the quote is `paid` (repair
-  scheduled) and the job moves to **`completed`**, so the Rate & Tip card appears for the driver; or
-  **Decline Repair** closes the job (`completed`; the mechanic keeps the 90% of the $80 paid on arrival;
-  the $80 is not refunded). After a paid quote the mechanic taps **Mark repair complete** on the
-  completed job card and is paid then (payout is deferred until the mechanic confirms the work).
+- **Flow (approve first, pay after the repair):** diagnosis job -> mechanic records the diagnosis
+  (`diagnosed`) -> mechanic sends ONE "Send Repair Quote" (issue summary, repair description, photo proof,
+  parts total, labor total, repair date and a 2-hour time window) -> driver sees the "Secondary Approval
+  Gate" card -> **Approve Repair Quote** (RPC `approve_repair_quote`, no charge: quote `approved`, job
+  **`in_progress`**, parts order created) -> mechanic repairs and taps **Mark Repair Complete** (RPC
+  `mark_repair_complete`: quote `balance_due`, job still `in_progress`) -> driver taps **Pay Final
+  Balance** (Stripe Checkout, test mode) -> the webhook marks quote and job **`completed`** and pays the
+  mechanic automatically; the receipt, warranty summary and Rate & Tip card then appear. **Decline
+  Repair** (before approval only) closes the job (`completed`; the mechanic keeps the 90% of the $80 paid
+  on arrival; the $80 is not refunded). While `in_progress` the existing cancel and complete functions
+  refuse the job, so the final payment can't be skipped from the app.
+- **No card hold:** nothing is authorised at approval, so a driver could leave without paying. There is
+  also no in-app way to close an approved repair that never happens; staff must do it in SQL. Both are
+  open items (see the PRD).
+- **Legacy:** quote status `paid` only exists on repairs paid up front under the earlier flow; the
+  mechanic finishes those with "Mark repair complete" on the completed card (`/api/repair/complete`,
+  which also retries a failed repair payout).
 - **Math** (`lib/repair.ts`, mirrored in `repair.sql`): net balance due = parts total + labor total -
   $80.00 diagnostic credit. Labor must be at least $80 and the balance due at least $1. The first $80
   of labor was already split 90/10 as the diagnosis fee, so only (labor - $80) is split now.
 - **Buckets for the balance:** `parts_total` 100% NemaGo; `labor_total - $80` 90% mechanic (Stripe
-  Connect transfer when the repair is marked complete) / 10% NemaGo; there is no dispatch fee on the repair.
+  Connect transfer when the driver's final payment is confirmed) / 10% NemaGo; there is no dispatch fee on the repair.
   Parts follow the parts policy (NemaGo buys them, the manufacturer's warranty; the trust badge is on the
-  approval card and on Stripe's page). A paid quote with parts creates a `parts_orders` row.
-- **Code:** `components/repair/*` (`RepairQuoteForm`, `RepairQuoteGate` + `RepairScheduled` +
+  approval card and on Stripe's page). Approving a quote with parts creates a `parts_orders` row.
+- **Code:** `components/repair/*` (`RepairQuoteForm`, `RepairQuoteGate` + `RepairProgress` +
   `RepairOutcomeNote`, `MechanicRepair`, `DemoPhoto`, `RepairBreakdown`), `lib/repair.ts` (pure),
-  `lib/repairPay.ts` (server money), `lib/useRepairQuote.ts`, `app/api/repair/{approve,complete}`.
+  `lib/repairPay.ts` (server money), `lib/useRepairQuote.ts`, `app/api/repair/{pay,complete}`.
   The webhook sends `kind: "repair"` sessions to `handleRepairPaid`. The quote is written with RPCs
-  (`submit_repair_quote`, `decline_repair_quote`); the money functions are `admin_*repair*`.
+  (`submit_repair_quote`, `approve_repair_quote`, `mark_repair_complete`, `decline_repair_quote`); the money
+  functions are `admin_*repair*`.
 - **Money safety:** the charge is read from the saved quote, never the browser. Only Stripe's signed
-  webhook marks it paid; a payment for a withdrawn/declined quote, a duplicate, or a wrong amount is
+  webhook marks it paid; a payment for a repair that isn't finished, a duplicate, or a wrong amount is
   refunded. The repair transfer uses its own group `repair_<id>` and an idempotency key. A trigger on
   `dispatch_requests` withdraws an unanswered quote if the job is closed another way.
 - **Photo proof is a DEMO picker** (6 labelled drawings, including a "Use sample under-hood photo (for testing)" button): real photo upload needs a consent and storage

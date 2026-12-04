@@ -8,14 +8,15 @@ type Admin = NonNullable<ReturnType<typeof createAdminClient>>;
 // Repair quote money (the Secondary Approval Gate). Same safety rules as the job payment:
 //   * the amount is read from the saved quote, never from the browser;
 //   * only Stripe's signed webhook marks the balance paid;
-//   * the mechanic is paid when they mark the repair complete, 90% of (labor - $80);
+//   * the driver approves first (no charge) and pays only after the repair is finished;
+//   * the mechanic is paid automatically once that payment arrives, 90% of (labor - $80);
 //   * the parts are 100% NemaGo's and the 10% labor cut stays in NemaGo's balance.
 // Repairs use their own transfer group ("repair_<id>"), so they can never be mistaken
 // for the diagnosis payout ("dispatch_<id>") or a tip ("tip_<id>").
 
 const repairGroup = (requestId: string) => "repair_" + requestId;
 
-// Opens Stripe Checkout for the balance due on the driver's quote.
+// Opens Stripe Checkout for the final balance of a finished repair.
 export async function createRepairCheckout(args: {
   stripe: Stripe;
   admin: Admin;
@@ -23,14 +24,14 @@ export async function createRepairCheckout(args: {
   email: string | undefined;
   request: Request;
   requestId: string;
-}): Promise<{ url: string } | { error: "cannot_approve" | "stripe_failed" }> {
+}): Promise<{ url: string } | { error: "cannot_pay" | "stripe_failed" }> {
   const { stripe, admin, userId, email, request, requestId } = args;
 
   const { data, error } = await admin.rpc("admin_begin_repair_checkout", {
     p_request_id: requestId,
     p_driver_id: userId,
   });
-  if (error || !data) return { error: "cannot_approve" };
+  if (error || !data) return { error: "cannot_pay" };
   const money = data as { parts_cents: number; labor_net_cents: number; net_due_cents: number };
 
   const line = (name: string, description: string, cents: number) => ({
@@ -91,13 +92,14 @@ export async function createRepairCheckout(args: {
     } catch {
       // It will expire on its own.
     }
-    return { error: saveError ? "cannot_approve" : "stripe_failed" };
+    return { error: saveError ? "cannot_pay" : "stripe_failed" };
   }
   return { url: session.url };
 }
 
-// The webhook calls this when a repair checkout is paid. A payment we can't use
-// (the quote was withdrawn or declined, a second payment, or the wrong amount) is refunded.
+// The webhook calls this when a repair checkout is paid. A good payment completes the job
+// and pays the mechanic. One we can't use (repair not finished, a second payment, or the
+// wrong amount) is refunded.
 export async function handleRepairPaid(stripe: Stripe, admin: Admin, session: Stripe.Checkout.Session) {
   if (session.payment_status !== "paid") return;
 
@@ -120,7 +122,14 @@ export async function handleRepairPaid(stripe: Stripe, admin: Admin, session: St
       { idempotencyKey: "unused-repair-" + session.id },
     );
     await admin.rpc("admin_record_repair_refund", { p_session_id: session.id, p_refund_id: refund.id });
+    return;
   }
+
+  // "already_processed" comes here too, so a retried webhook finishes an interrupted payout.
+  const { data: due, error: dueError } = await admin.rpc("admin_repair_payout_due", { p_session_id: session.id });
+  if (dueError) throw new Error(dueError.message);
+  const payout = due as (RepairPayout & { request_id: string }) | null;
+  if (payout) await payRepairLabor(stripe, admin, payout.request_id, payout);
 }
 
 export type RepairPayout = {

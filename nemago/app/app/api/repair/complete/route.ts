@@ -5,9 +5,10 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
 
-// The mechanic marks the approved repair as done. This closes the job and pays them 90%
-// of the labor beyond the $80 diagnostic credit. (The parts are NemaGo's.) Calling it
-// again retries a payout that failed, and can never pay twice.
+// Retries a repair payout that failed: 90% of the labor beyond the $80 diagnostic credit
+// (the parts are NemaGo's). It also finishes repairs that were paid up front under the
+// earlier flow. Can never pay twice. (Marking a new repair finished is the database
+// function mark_repair_complete; the mechanic is then paid when the driver pays.)
 export async function POST(request: Request) {
   const stripe = getStripe();
   const admin = createAdminClient();

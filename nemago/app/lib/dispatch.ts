@@ -42,7 +42,8 @@ export type DispatchRequest = {
   // accepted: a mechanic took it
   // arrived: the mechanic is on site (no more refunds from here)
   // diagnosed: the mechanic recorded a diagnosis (diagnosis jobs)
-  status: "awaiting_payment" | "open" | "accepted" | "arrived" | "diagnosed" | "completed" | "cancelled";
+  // in_progress: the driver approved the repair quote; the final balance isn't paid yet
+  status: "awaiting_payment" | "open" | "accepted" | "arrived" | "diagnosed" | "in_progress" | "completed" | "cancelled";
   created_at: string;
   opened_at: string | null;
   accepted_at: string | null;
@@ -151,6 +152,10 @@ export function friendlyError(code: unknown) {
       return "This repair quote can't be declined anymore.";
     case "cannot_approve":
       return "This repair quote can't be approved right now.";
+    case "cannot_pay":
+      return "The balance can't be paid right now. Please refresh the page.";
+    case "cannot_finish_repair":
+      return "This repair can't be marked complete right now. Please refresh the page.";
     case "consent_required":
       return "Please tick the box to agree to NemaGo storing your photo, or remove the photo.";
     case "photo_not_allowed":

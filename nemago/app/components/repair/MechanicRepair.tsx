@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { IssuePhoto } from "@/components/IssuePhoto";
 import { PartsPickupCard } from "@/components/booking/PartsPickupCard";
 import { RepairQuoteForm } from "@/components/repair/RepairQuoteForm";
@@ -8,10 +8,12 @@ import { contactOf, friendlyError, postJson, type DispatchRequest } from "@/lib/
 import { formatCents } from "@/lib/fees";
 import { MECHANIC_PERCENT, mechanicPayoutCents } from "@/lib/pricing";
 import { formatRepairWhen } from "@/lib/repair";
+import { createClient } from "@/lib/supabase/client";
 import { useRepairQuote, type RepairQuote } from "@/lib/useRepairQuote";
 
-// Marks an approved repair as done and pays the mechanic. Safe to tap again if a payout failed.
-async function completeRepair(requestId: string) {
+// Sends a repair payout that is still due (a retry, or a repair paid under the earlier
+// flow). Safe to tap again.
+async function sendRepairPayout(requestId: string) {
   const { ok, data } = await postJson("/api/repair/complete", { requestId });
   return {
     ok,
@@ -24,7 +26,7 @@ async function completeRepair(requestId: string) {
 }
 
 // The mechanic's card for a diagnosis job after they recorded the diagnosis. This is where
-// they send the repair quote, wait for the driver, and (once it is paid) finish the repair.
+// they send the repair quote and wait for the driver's answer.
 export function DiagnosedJobCard({
   request: r,
   earningsText,
@@ -41,22 +43,11 @@ export function DiagnosedJobCard({
   onMessage: (message: string) => void;
 }) {
   const { quote, reload, loaded, unavailable } = useRepairQuote(r.id);
-  const [finishing, setFinishing] = useState(false);
 
   async function refresh() {
     await Promise.all([reload(), onReload()]);
   }
 
-  async function finishRepair() {
-    setFinishing(true);
-    onMessage("");
-    const { message } = await completeRepair(r.id);
-    if (message) onMessage(message);
-    await refresh();
-    setFinishing(false);
-  }
-
-  const paid = quote?.status === "paid";
   return (
     <div className="card job-matched">
       <span className="badge badge-success">Diagnosis recorded</span>
@@ -74,44 +65,102 @@ export function DiagnosedJobCard({
       )}
 
       {quote?.status === "sent" && <QuoteSentSummary quote={quote} />}
-      {paid && quote && (
-        <>
-          <div className="gate-card gate-done">
-            <span className="badge badge-success">Repair approved and paid</span>
-            <h3 className="gate-title">Repair scheduled</h3>
-            <div className="gate-when">
-              <strong>{contactOf(r)?.driver_first_name ?? "The car owner"} expects you</strong>
-              <span>{formatRepairWhen(quote.repair_date, quote.window_start)}</span>
-            </div>
-            <p className="small">
-              <strong>{quote.issue_summary}</strong>
-            </p>
-            <p className="small">
-              <strong>You receive {formatCents(quote.mechanic_payout_cents)}</strong> when you mark the repair complete (
-              {MECHANIC_PERCENT}% of labor beyond the diagnosis fee).
-            </p>
+
+      <p className="muted small">
+        {quote?.status === "sent"
+          ? "Marking the job complete instead withdraws your quote."
+          : "No repair needed? Mark the visit complete once you are done."}
+      </p>
+      <button
+        type="button"
+        className={quote ? "btn btn-google" : "btn btn-primary"}
+        onClick={() => onCompleteJob(r.id)}
+        disabled={busy}
+      >
+        {busy ? "Completing…" : "Mark job complete"}
+      </button>
+    </div>
+  );
+}
+
+// After the driver approves: the mechanic does the repair, taps "Mark Repair Complete", and
+// waits while the driver pays. The job completes (and the mechanic is paid) when they do.
+export function RepairInProgressCard({
+  request: r,
+  earningsText,
+  onReload,
+  onMessage,
+}: {
+  request: DispatchRequest;
+  earningsText: string | null;
+  onReload: () => Promise<void>;
+  onMessage: (message: string) => void;
+}) {
+  const { quote, reload } = useRepairQuote(r.id);
+  const [finishing, setFinishing] = useState(false);
+  const owner = contactOf(r)?.driver_first_name ?? "The car owner";
+
+  async function finishRepair(amount: string) {
+    if (!window.confirm(`Tap OK only when the repair is finished. The car owner is then asked to pay ${amount}.`)) {
+      return;
+    }
+    setFinishing(true);
+    onMessage("");
+    const { error } = await createClient().rpc("mark_repair_complete", { p_request_id: r.id });
+    if (error) onMessage(friendlyError(error.message));
+    await Promise.all([reload(), onReload()]);
+    setFinishing(false);
+  }
+
+  const due = quote?.status === "balance_due";
+  return (
+    <div className="card job-matched">
+      <span className={due ? "badge" : "badge badge-success"}>{due ? "Waiting for payment" : "Quote approved"}</span>
+      <p className="diagnosis-text">{r.diagnosis}</p>
+      <IssuePhoto requestId={r.id} />
+      <p className="small">
+        <strong>Go to:</strong> {contactOf(r)?.address}
+      </p>
+      <p className="muted small">
+        Your {earningsText}{" "}
+        {r.payout_status === "paid_out" ? "was already paid when you arrived." : "visit payout can be retried once the job is complete."}
+      </p>
+
+      {quote && (
+        <div className={due ? "gate-card" : "gate-card gate-done"} aria-live="polite">
+          <h3 className="gate-title">{due ? "Repair finished" : "Repair in progress"}</h3>
+          <div className="gate-when">
+            <strong>{owner} expects you</strong>
+            <span>{formatRepairWhen(quote.repair_date, quote.window_start)}</span>
           </div>
-          <PartsPickupCard request={r} />
-          <button type="button" className="btn btn-primary" onClick={finishRepair} disabled={busy || finishing}>
-            {finishing ? "Completing…" : "Mark repair complete"}
-          </button>
-        </>
+          <p className="small">
+            <strong>{quote.issue_summary}</strong>
+          </p>
+          {due ? (
+            <p className="small">
+              {owner} has been asked to pay <strong>{formatCents(quote.net_due_cents)}</strong> in the app. Please stay until
+              this job shows as completed. Your <strong>{formatCents(quote.mechanic_payout_cents)}</strong> is sent
+              automatically when they pay.
+            </p>
+          ) : (
+            <p className="small">
+              <strong>You receive {formatCents(quote.mechanic_payout_cents)}</strong> when the car owner pays the balance
+              after the repair ({MECHANIC_PERCENT}% of labor beyond the diagnosis fee).
+            </p>
+          )}
+        </div>
       )}
 
-      {!paid && (
+      {quote?.status === "approved" && (
         <>
-          <p className="muted small">
-            {quote?.status === "sent"
-              ? "Marking the job complete instead withdraws your quote."
-              : "No repair needed? Mark the visit complete once you are done."}
-          </p>
+          <PartsPickupCard request={r} />
           <button
             type="button"
-            className={quote ? "btn btn-google" : "btn btn-primary"}
-            onClick={() => onCompleteJob(r.id)}
-            disabled={busy || finishing}
+            className="btn btn-primary"
+            onClick={() => finishRepair(formatCents(quote.net_due_cents))}
+            disabled={finishing}
           >
-            {busy ? "Completing…" : "Mark job complete"}
+            {finishing ? "Saving…" : "Mark Repair Complete"}
           </button>
         </>
       )}
@@ -132,8 +181,8 @@ function QuoteSentSummary({ quote }: { quote: RepairQuote }) {
         Balance due from the car owner: <strong>{formatCents(quote.net_due_cents)}</strong>
       </p>
       <p className="muted small">
-        This updates by itself when they approve and pay, or decline. If they approve, you&rsquo;ll see the repair
-        scheduled here.
+        This updates by itself when they approve or decline. Don&rsquo;t start the repair until they approve. They pay
+        after you finish.
       </p>
     </div>
   );
@@ -153,6 +202,13 @@ export function RepairPayoutNote({
   const requestId = request.id;
   const { quote, reload } = useRepairQuote(requestId, false);
   const [busy, setBusy] = useState(false);
+  // The automatic payout takes a moment after the driver pays: keep checking until it's done.
+  const sending = quote?.status === "completed" && quote.payout_status === "pending";
+  useEffect(() => {
+    if (!sending) return;
+    const timer = setInterval(reload, 4000);
+    return () => clearInterval(timer);
+  }, [sending, reload]);
   if (!quote || (quote.status !== "paid" && quote.status !== "completed" && quote.status !== "declined")) return null;
 
   if (quote.status === "declined") {
@@ -166,7 +222,7 @@ export function RepairPayoutNote({
   async function finish() {
     setBusy(true);
     onMessage("");
-    const { message } = await completeRepair(requestId);
+    const { message } = await sendRepairPayout(requestId);
     if (message) onMessage(message);
     await Promise.all([reload(), onReload()]);
     setBusy(false);
@@ -201,8 +257,11 @@ export function RepairPayoutNote({
   return (
     <div className="repair-payout">
       <p className="small">
-        <strong>Repair completed.</strong>{" "}
-        {quote.payout_status === "paid_out" && `${formatCents(quote.mechanic_payout_cents)} was sent to your Stripe account for the repair.`}
+        <strong>Repair completed and paid.</strong>{" "}
+        {quote.payout_status === "paid_out" &&
+          (quote.mechanic_payout_cents > 0
+            ? `${formatCents(quote.mechanic_payout_cents)} was sent to your Stripe account for the repair.`
+            : "No extra repair payout is due: the labor was covered by the diagnosis fee.")}
         {quote.payout_status === "pending" && "Sending your repair payout…"}
         {quote.payout_status === "failed" && "Your repair payout hit a problem."}
       </p>
