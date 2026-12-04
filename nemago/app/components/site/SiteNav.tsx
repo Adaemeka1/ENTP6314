@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Logo } from "@/components/AuthCard";
 
-// The storefront's sticky top bar. "Book a Technician" goes to the booking screen;
-// signed-out visitors are asked to sign in first and then land there.
+// The storefront's sticky top bar. "For Technicians" opens sign-in. "Request a Technician"
+// goes to the booking screen; signed-out visitors are asked to sign in first and then land there.
 export function SiteNav() {
   return (
     <header className="site-nav">
@@ -15,10 +15,10 @@ export function SiteNav() {
         </nav>
         <div className="site-actions">
           <Link href="/login" className="btn btn-ghost site-btn">
-            Sign In
+            For Technicians
           </Link>
           <Link href="/driver/request" className="btn btn-primary site-btn">
-            Book a Technician
+            Request a Technician
           </Link>
         </div>
       </div>

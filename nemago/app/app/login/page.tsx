@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { signInWithPassword } from "@/app/auth/actions";
-import { AuthCard, Divider, GoogleButton, Notice } from "@/components/AuthCard";
-import { SubmitButton } from "@/components/SubmitButton";
+import { AppleButton } from "@/components/AppleButton";
+import { Divider, GoogleButton, Logo, Notice } from "@/components/AuthCard";
+import { LoginForm } from "@/components/LoginForm";
 import { errorMessage } from "@/lib/messages";
 import { safeNext } from "@/lib/redirect";
 
@@ -17,32 +17,28 @@ export default async function LoginPage({
   const error = errorMessage(params.error);
 
   return (
-    <AuthCard title="Welcome back" subtitle="Drivers and technicians both sign in here.">
-      {params.signed_out && <Notice kind="success">You’re signed out.</Notice>}
-      {error && <Notice kind="error">{error}</Notice>}
+    <div className="login-page">
+      <header className="topbar">
+        <Logo />
+      </header>
+      <main className="login-main">
+        <h1>What&rsquo;s your phone number or email?</h1>
+        <p className="muted">Drivers and technicians sign in here.</p>
 
-      <GoogleButton next={next} />
-      <Divider />
+        {params.signed_out && <Notice kind="success">You’re signed out.</Notice>}
+        {error && <Notice kind="error">{error}</Notice>}
 
-      <form action={signInWithPassword} className="form">
-        <input type="hidden" name="next" value={next} />
-        <label>
-          Email
-          <input name="email" type="email" autoComplete="email" required />
-        </label>
-        <label>
-          Password
-          <input name="password" type="password" autoComplete="current-password" required />
-        </label>
-        <Link href="/forgot-password" className="link-small">
-          Forgot password?
-        </Link>
-        <SubmitButton pendingText="Signing in…">Sign in</SubmitButton>
-      </form>
+        <LoginForm next={next} failed={Boolean(params.error)} />
+        <Divider />
+        <div className="login-providers">
+          <GoogleButton next={next} />
+          <AppleButton />
+        </div>
 
-      <p className="switch">
-        New here? <Link href="/signup">Sign up</Link>
-      </p>
-    </AuthCard>
+        <p className="switch">
+          New here? <Link href="/signup">Sign up</Link>
+        </p>
+      </main>
+    </div>
   );
 }

@@ -46,6 +46,7 @@ export function Landing() {
               <li>ASE-Certified Technicians</li>
               <li>Upfront Locked Pricing</li>
               <li>{LABOR_WARRANTY_BADGE}</li>
+              <li>Manufacturer-Warrantied Parts</li>
             </ul>
           </div>
         </section>
@@ -64,9 +65,6 @@ export function Landing() {
               </li>
             ))}
           </ol>
-          <p className="muted small">
-            Demo note: the live map movement and repair-quote photos are simulated sample content for now.
-          </p>
         </section>
 
         <section id="services" className="site-section">

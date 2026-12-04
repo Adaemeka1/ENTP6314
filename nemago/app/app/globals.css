@@ -2597,3 +2597,96 @@ html {
 .service-grid {
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
+
+/* ---- Sign-in page: one box, Continue, then Google and Apple ---- */
+.login-page {
+  min-height: 100vh;
+  background: var(--white);
+}
+
+.login-main {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 28px 18px 48px;
+}
+
+.login-main h1 {
+  margin-top: 0;
+}
+
+.login-form {
+  gap: 12px;
+}
+
+.login-form input,
+.login-password input {
+  width: 100%;
+}
+
+.login-password {
+  display: grid;
+  gap: 12px;
+  animation: login-reveal 0.25s ease-out;
+}
+
+@keyframes login-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-password {
+    animation: none;
+  }
+}
+
+.btn-navy {
+  background: var(--navy);
+  color: var(--white);
+  border-color: var(--navy);
+}
+
+.btn-navy:hover:not(:disabled) {
+  background: var(--navy-soft);
+}
+
+.login-providers {
+  display: grid;
+  gap: 12px;
+}
+
+.login-providers .notice {
+  margin: 0;
+}
+
+.notice-info {
+  border: 2px solid var(--action);
+  background: var(--action-soft);
+  color: var(--action-ink);
+}
+
+/* Phones: "For Technicians" and "Request a Technician" share a full row under the logo. */
+@media (max-width: 460px) {
+  .site-actions {
+    width: 100%;
+  }
+
+  .site-actions .site-btn {
+    flex: 1;
+    min-height: 44px;
+  }
+
+  .site-links a {
+    min-height: 34px;
+  }
+
+  .site-section {
+    scroll-margin-top: 160px;
+  }
+}

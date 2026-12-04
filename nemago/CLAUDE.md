@@ -328,15 +328,22 @@ Money rules:
 
 - `/` shows the public storefront (`components/site/*`, page `app/page.tsx`) to signed-out visitors; signed-in
   people are redirected to their own home as before. `/`, `/terms` and `/privacy` are public in
-  `lib/supabase/middleware.ts`. Sticky nav: How It Works, Services & Pricing, FAQ, Sign In, Book a Technician
-  (goes to `/driver/request`, via sign-in). Service-card prices are computed from `lib/services.ts`,
+  `lib/supabase/middleware.ts`. Sticky nav: How It Works, Services & Pricing, FAQ, **For Technicians** (`/login`) and
+  **Request a Technician** (goes to `/driver/request`, via sign-in). Hero badges include "Manufacturer-Warrantied
+  Parts". Service-card prices are computed from `lib/services.ts`,
   `lib/vehicleTier.ts` and `lib/fees.ts`; don't hard-code them. Alternator/starter isn't on the menu, so it
   shows the diagnosis visit price.
 - Hero photo: a free Unsplash photo hotlinked from `images.unsplash.com` (`lib/siteInfo.ts`).
 - **Placeholders:** operating hours are SAMPLE hours (`SAMPLE_HOURS`, labelled on screen, owner to decide).
   `/terms` and `/privacy` are labelled drafts, not legal advice. Nothing enforces the DFW service area yet.
-- **Keep claims honest:** the live map and repair-quote photos are simulated and the page says so; star
-  ratings shown while matching are 5.0 sample values and the FAQ says so.
+- **Keep claims honest:** the live map and repair-quote photos are simulated; the owner had the homepage's
+  "Demo note" sentence removed (2026-12-03), so the in-app demo labels are now what says so. Star ratings
+  shown while matching are 5.0 sample values and the FAQ says so.
+- **Sign-in page** (`app/login/page.tsx`, `components/LoginForm.tsx`, `AppleButton.tsx`): one "phone number or
+  email" box. An email reveals the password step (the same `signInWithPassword` action); a phone number only
+  shows an "SMS coming in pilot launch" notice (no SMS provider; adding one needs approval). Google is the
+  existing OAuth. **Apple is a placeholder button** that shows a notice. No trust pills or warranty text on
+  this page; the other auth pages keep `AuthCard`.
 - **Driver home** has only two cards: "Request a technician" (featured) and "My vehicles". The Car Helper chat
   and "Report a car problem" triage screens (and `/api/triage`) were **removed at the owner's request**
   (2026-12-03); old links redirect to `/driver` (`next.config.ts`). The F1 triage description below is history;
